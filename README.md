@@ -4,7 +4,7 @@
 
 ## Purpose
 
-The Thunderstore Modpack Development Tools repository provides utilities designed to increase the productivity of Thunderstore modpack maintence. It removes the manual workload of individually updating package dependencies and uploading large modpacks. This collection of utilities is intended for modpack creators and maintainers who want to automate repetitive configuration edits and package publishing tasks. Used in famous and popular modpack [Lethal Enhanced](https://thunderstore.io/c/lethal-company/p/lethal_coder/Lethal_Enhanced_Party_Edition/).
+The Thunderstore Modpack Development Tools repository provides utilities designed to increase the productivity of Thunderstore modpack maintenance. It removes the manual workload of individually updating package dependencies and uploading large modpacks. This collection of utilities is intended for modpack creators and maintainers who want to automate repetitive configuration edits and package publishing tasks. Used in the famous and popular modpack [Lethal Enhanced](https://thunderstore.io/c/lethal-company/p/lethal_coder/Lethal_Enhanced_Party_Edition/).
 
 ## Features
 
@@ -22,8 +22,8 @@ git clone https://github.com/unluckyjori/Thunderstore-Modpack-Development-Tools.
 # 2a. Open .bat files
 Easy way to run scripts
 
-# 2b. Run python files
-Alternatively, you can just run the python scripts
+# 2b. Run Python files
+Alternatively, you can just run the Python scripts
 
 python configuration_sync.py
 python updater.py
