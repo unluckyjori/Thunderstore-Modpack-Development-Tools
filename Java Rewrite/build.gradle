@@ -1,5 +1,5 @@
 plugins {
-    id 'java'
+    id 'application'
 }
 
 repositories {
@@ -16,4 +16,13 @@ sourceSets {
             srcDirs = ['src']
         }
     }
+}
+
+application {
+    mainClass = 'Main'
+}
+
+run {
+    standardInput = System.in
+    workingDir = rootProject.projectDir.parentFile
 }
