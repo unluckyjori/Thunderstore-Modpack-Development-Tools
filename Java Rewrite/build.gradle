@@ -19,10 +19,10 @@ sourceSets {
 }
 
 application {
-    mainClass = 'Main'
+    mainClass = 'modpacktools.Main'
 }
 
 run {
     standardInput = System.in
-    workingDir = rootProject.projectDir.parentFile
+    workingDir = rootProject.projectDir
 }

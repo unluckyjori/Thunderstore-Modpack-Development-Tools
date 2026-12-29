@@ -1,3 +1,4 @@
+package modpacktools;
 import java.util.Scanner;
 
 public class Main {

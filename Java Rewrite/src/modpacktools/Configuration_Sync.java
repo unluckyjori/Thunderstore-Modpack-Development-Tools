@@ -1,3 +1,5 @@
+package modpacktools;
+
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.Reader;
@@ -6,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Scanner;
 
 import com.google.gson.JsonArray;
@@ -40,13 +43,13 @@ class Configuration_Sync {
                 weatherRegistrySectionModifier("Level weights = ");
                 weatherRegistryEnableToggle();
                 lunarConfigSectionModifier(
-                        "Java Rewrite/src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/moons.json",
+                        "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/moons.json",
                         "Spawnable Interior Enemies = ");
                 lunarConfigSectionModifier(
-                        "Java Rewrite/src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/scrap.json",
+                        "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/scrap.json",
                         "Spawnable Scrap = ");
                 lunarConfigSectionModifier(
-                        "Java Rewrite/src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/power.json",
+                        "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/power.json",
                         "Max Interior Power = ");
                 lunarConfigEnableToggle();
             }
@@ -62,13 +65,21 @@ class Configuration_Sync {
 
     public static void ignoreListMenu() {
         System.out.println("Choose an action to perform:\n\n1: View Moons\n2: View Weather\n3: Back\n");
+        if (!input.hasNextInt()) {
+            input.next();
+            System.out.println("Please enter a number.\n");
+            lunarConfigMenu();
+            return;
+        }
         int choice = input.nextInt();
         switch (choice) {
             case 1 -> {
-                viewIgnoreList("Moons");
+                viewIgnoreList("moons");
+                ignoreListMenu();
             }
             case 2 -> {
-                viewIgnoreList("Weather");
+                viewIgnoreList("weather");
+                ignoreListMenu();
             }
             case 3 -> {
                 mainMenu();
@@ -82,7 +93,7 @@ class Configuration_Sync {
 
     public static void weatherRegistryMenu() {
         System.out.println(
-                "Choose an action to perform:\n\n1: Scrap Amount\n2: Scrap Value\n3: Weights\n4:All Weather Enable Content Toggle\n5: All\n6: Back\n");
+                "\nChoose an action to perform:\n\n1: Scrap Amount\n2: Scrap Value\n3: Weights\n4: All Weather Enable Content Toggle\n5: All\n6: Back\n");
         if (!input.hasNextInt()) {
             input.next();
             System.out.println("Please enter a number.\n");
@@ -94,21 +105,26 @@ class Configuration_Sync {
         switch (choice) {
             case 1 -> {
                 weatherRegistrySectionModifier("Scrap amount multiplier = ");
+                weatherRegistryMenu();
             }
             case 2 -> {
                 weatherRegistrySectionModifier("Scrap value multiplier = ");
+                weatherRegistryMenu();
             }
             case 3 -> {
                 weatherRegistrySectionModifier("Level weights = ");
+                weatherRegistryMenu();
             }
             case 4 -> {
                 weatherRegistryEnableToggle();
+                weatherRegistryMenu();
             }
             case 5 -> {
                 weatherRegistrySectionModifier("Scrap amount multiplier = ");
                 weatherRegistrySectionModifier("Scrap value multiplier = ");
                 weatherRegistrySectionModifier("Level weights = ");
                 weatherRegistryEnableToggle();
+                weatherRegistryMenu();
             }
             case 6 -> {
                 mainMenu();
@@ -125,9 +141,9 @@ class Configuration_Sync {
         if (startString == null) {
             return;
         }
-        String jsonPath = "Java Rewrite/src/Data/Configuration_Sync/Sheet Data/Weather Sheet Data/weather.json";
+        String jsonPath = "src/Data/Configuration_Sync/Sheet Data/Weather Sheet Data/weather.json";
         Path configPath = Path
-                .of("Java Rewrite/src/Data/Configuration_Sync/Game Configuration/mrov.WeatherRegistry.cfg");
+                .of("src/Data/Configuration_Sync/Game Configuration/mrov.WeatherRegistry.cfg");
         try (FileReader reader = new FileReader(jsonPath)) {
             JsonObject jsonFile = JsonParser.parseReader(reader).getAsJsonObject();
             try {
@@ -159,17 +175,18 @@ class Configuration_Sync {
                     index++;
                 }
                 Files.write(configPath, lines, StandardCharsets.UTF_8);
+                System.out.println("Success: Completed patch of " + startString.substring(0, startString.length() - 3));
             } catch (IOException e) {
-                System.out.println("Could not read file: " + e.getMessage());
+                System.out.println("ERROR: Unsuccessful patch of " + startString.substring(0, startString.length() - 3) + "\nCould not read file: " + e.getMessage());
             }
         } catch (IOException e) {
-            System.out.println("Could not read file: " + e.getMessage());
+            System.out.println("ERROR: Unsuccessful patch of " + startString.substring(0, startString.length() - 3) + "\nCould not read file: " + e.getMessage());
         }
     }
 
     public static void weatherRegistryEnableToggle() {
         Path configPath = Path
-                .of("Java Rewrite/src/Data/Configuration_Sync/Game Configuration/mrov.WeatherRegistry.cfg");
+                .of("src/Data/Configuration_Sync/Game Configuration/mrov.WeatherRegistry.cfg");
         int index = 0;
         try {
             List<String> lines = new ArrayList<>(Files.readAllLines(configPath, StandardCharsets.UTF_8));
@@ -180,14 +197,15 @@ class Configuration_Sync {
                 index++;
             }
             Files.write(configPath, lines, StandardCharsets.UTF_8);
+            System.out.println("Success: Completed patch of content modification toggle");
         } catch (IOException e) {
-            System.out.println("Could not read file: " + e.getMessage());
+            System.out.println("ERROR: Unsuccessful patch of content modification toggle\nCould not read file: " + e.getMessage());
         }
     }
 
     public static void lunarConfigMenu() {
         System.out.println(
-                "\nChoose an action to perform:\n\n1: Enemies\n2: Scrap\n3: Power Level\n4: All Moons Enable Content Toggle\n5: All\n6: Back");
+                "\nChoose an action to perform:\n\n1: Enemies\n2: Scrap\n3: Power Level\n4: All Moons Enable Content Toggle\n5: All\n6: Back\n");
         if (!input.hasNextInt()) {
             input.next();
             System.out.println("Please enter a number.\n");
@@ -196,27 +214,40 @@ class Configuration_Sync {
         }
         int choice = input.nextInt();
         switch (choice) {
-            case 1 -> lunarConfigSectionModifier(
-                    "Java Rewrite/src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/moons.json",
-                    "Spawnable Interior Enemies = ");
-            case 2 -> lunarConfigSectionModifier(
-                    "Java Rewrite/src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/scrap.json",
-                    "Spawnable Scrap = ");
-            case 3 -> lunarConfigSectionModifier(
-                    "Java Rewrite/src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/power.json",
-                    "Max Interior Power = ");
-            case 4 -> lunarConfigEnableToggle();
+            case 1 -> {
+                lunarConfigSectionModifier(
+                        "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/moons.json",
+                        "Spawnable Interior Enemies = ");
+                lunarConfigMenu();
+            }
+            case 2 -> {
+                lunarConfigSectionModifier(
+                        "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/scrap.json",
+                        "Spawnable Scrap = ");
+                lunarConfigMenu();
+            }
+            case 3 -> {
+                lunarConfigSectionModifier(
+                        "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/power.json",
+                        "Max Interior Power = ");
+                lunarConfigMenu();
+            }
+            case 4 -> {
+                lunarConfigEnableToggle();
+                lunarConfigMenu();
+            }
             case 5 -> {
                 lunarConfigSectionModifier(
-                        "Java Rewrite/src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/moons.json",
+                        "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/moons.json",
                         "Spawnable Interior Enemies = ");
                 lunarConfigSectionModifier(
-                        "Java Rewrite/src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/scrap.json",
+                        "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/scrap.json",
                         "Spawnable Scrap = ");
                 lunarConfigSectionModifier(
-                        "Java Rewrite/src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/power.json",
+                        "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/power.json",
                         "Max Interior Power = ");
                 lunarConfigEnableToggle();
+                lunarConfigMenu();
             }
             case 6 -> {
                 mainMenu();
@@ -229,7 +260,7 @@ class Configuration_Sync {
     }
 
     public static void lunarConfigEnableToggle() {
-        Path configPath = Path.of("Java Rewrite/src/Data/Configuration_Sync/Game Configuration/LunarConfigMoons.cfg");
+        Path configPath = Path.of("src/Data/Configuration_Sync/Game Configuration/LunarConfigMoons.cfg");
         int index = 0;
         try {
             List<String> lines = new ArrayList<>(Files.readAllLines(configPath, StandardCharsets.UTF_8));
@@ -240,13 +271,14 @@ class Configuration_Sync {
                 index++;
             }
             Files.write(configPath, lines, StandardCharsets.UTF_8);
+            System.out.println("Success: Completed patch of content toggle");
         } catch (IOException e) {
-            System.out.println("Could not read file: " + e.getMessage());
+            System.out.println("ERROR: Unsuccessful patch of content modification toggle\nCould not read file: " + e.getMessage());
         }
     }
 
     public static void lunarConfigSectionModifier(String jsonPath, String startString) {
-        Path configPath = Path.of("Java Rewrite/src/Data/Configuration_Sync/Game Configuration/LunarConfigMoons.cfg");
+        Path configPath = Path.of("src/Data/Configuration_Sync/Game Configuration/LunarConfigMoons.cfg");
         try (FileReader reader = new FileReader(jsonPath)) {
             JsonObject jsonFile = JsonParser.parseReader(reader).getAsJsonObject();
             try {
@@ -265,23 +297,29 @@ class Configuration_Sync {
                     index++;
                 }
                 Files.write(configPath, lines, StandardCharsets.UTF_8);
+                System.out.println("Success: Completed patch of " + startString.substring(0, startString.length() - 3));
             } catch (IOException e) {
-                System.out.println("Could not read file: " + e.getMessage());
+                System.out.println("ERROR: Unsuccessful patch of " + startString.substring(0, startString.length() - 3) + "\nCould not read file: " + e.getMessage());
             }
         } catch (IOException e) {
-            System.out.println("Could not read file: " + e.getMessage());
+            System.out.println("ERROR: Unsuccessful patch of " + startString.substring(0, startString.length() - 3) + "\nCould not read file: " + e.getMessage());
         }
     }
 
     public static void viewIgnoreList(String category) {
-        Path path = Path.of("Java Rewrite/src/Data/Configuration_Sync/ignore.json");
+        Path path = Path.of("src/Data/Configuration_Sync/ignore.json");
         try (Reader reader = Files.newBufferedReader(path)) {
             JsonObject ignoreList = JsonParser.parseReader(reader).getAsJsonObject();
-            JsonArray names = ignoreList.getAsJsonArray(category);
+            JsonArray names = ignoreList.getAsJsonArray(category.toLowerCase(Locale.ROOT));
             System.out.println("Ignore List: " + category);
+            if (names == null) {
+                System.out.println("No ignore list found for " + category);
+                return;
+            }
             for (JsonElement name : names) {
                 System.out.println(name.getAsString());
             }
+            System.out.println();
         } catch (IOException e) {
             System.out.println("Could not read file: " + e.getMessage());
         }
