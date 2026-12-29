@@ -68,7 +68,7 @@ class Configuration_Sync {
         if (!input.hasNextInt()) {
             input.next();
             System.out.println("Please enter a number.\n");
-            lunarConfigMenu();
+            ignoreListMenu();
             return;
         }
         int choice = input.nextInt();
@@ -78,7 +78,7 @@ class Configuration_Sync {
                 ignoreListMenu();
             }
             case 2 -> {
-                viewIgnoreList("weather");
+                viewIgnoreList("weathers");
                 ignoreListMenu();
             }
             case 3 -> {
@@ -150,10 +150,9 @@ class Configuration_Sync {
                 List<String> lines = new ArrayList<>(Files.readAllLines(configPath, StandardCharsets.UTF_8));
                 String name = null;
                 int index = 0;
+                boolean changed = false;
                 for (String line : lines) {
-                    if (line.startsWith("[Vanilla Weather:") || line.startsWith("[Modded Weather:")
-                            || line.startsWith("[WeatherTweaks Weather:")
-                            || line.startsWith("[WeatherToolkit Weather:")) {
+                    if (line.startsWith("[Vanilla Weather:") || line.startsWith("[Modded Weather:") || line.startsWith("[WeatherTweaks Weather:") || line.startsWith("[WeatherToolkit Weather:")) {
                         name = line.substring(line.indexOf(':') + 2, line.length() - 1);
                     } else if (line.startsWith(startString)) {
                         String field = switch (startString) {
@@ -163,10 +162,11 @@ class Configuration_Sync {
                         };
                         for (String group : List.of("NormalWeather", "CombinationAndTransitioningWeather")) {
                             JsonObject weathers = jsonFile.getAsJsonObject(group);
-                            if (name != null && weathers != null && weathers.has(name)) {
+                            if (name != null && weathers != null && weathers.has(name) && !(shouldIgnore("weathers", name))) {
                                 JsonObject weather = weathers.getAsJsonObject(name);
                                 if (weather.has(field)) {
                                     lines.set(index, startString + weather.get(field).getAsString());
+                                    changed = true;
                                 }
                                 break;
                             }
@@ -174,8 +174,12 @@ class Configuration_Sync {
                     }
                     index++;
                 }
-                Files.write(configPath, lines, StandardCharsets.UTF_8);
-                System.out.println("Success: Completed patch of " + startString.substring(0, startString.length() - 3));
+                if (changed) {
+                    Files.write(configPath, lines, StandardCharsets.UTF_8);
+                    System.out.println("Success: Completed patch of " + startString.substring(0, startString.length() - 3));
+                } else {
+                    System.out.println("No matching settings found for " + startString.substring(0, startString.length() - 3));
+                }
             } catch (IOException e) {
                 System.out.println("ERROR: Unsuccessful patch of " + startString.substring(0, startString.length() - 3) + "\nCould not read file: " + e.getMessage());
             }
@@ -285,24 +289,51 @@ class Configuration_Sync {
                 List<String> lines = new ArrayList<>(Files.readAllLines(configPath, StandardCharsets.UTF_8));
                 String name = null;
                 int index = 0;
+                boolean changed = false;
                 for (String line : lines) {
                     if (line.startsWith("[")) {
                         name = line.substring(1, line.indexOf('-') - 1);
                     } else if (line.startsWith(startString)) {
-                        if (name != null && jsonFile.has(name)) {
+                        if (name != null && jsonFile.has(name) && !(shouldIgnore("moons", name))) {
                             String data = jsonFile.get(name).getAsString();
                             lines.set(index, startString + data);
+                            changed = true;
                         }
                     }
                     index++;
                 }
-                Files.write(configPath, lines, StandardCharsets.UTF_8);
-                System.out.println("Success: Completed patch of " + startString.substring(0, startString.length() - 3));
+                if (changed) {
+                    Files.write(configPath, lines, StandardCharsets.UTF_8);
+                    System.out.println("Success: Completed patch of " + startString.substring(0, startString.length() - 3));
+                } else {
+                    System.out.println("No matching settings found for " + startString.substring(0, startString.length() - 3));
+                }
             } catch (IOException e) {
                 System.out.println("ERROR: Unsuccessful patch of " + startString.substring(0, startString.length() - 3) + "\nCould not read file: " + e.getMessage());
             }
         } catch (IOException e) {
             System.out.println("ERROR: Unsuccessful patch of " + startString.substring(0, startString.length() - 3) + "\nCould not read file: " + e.getMessage());
+        }
+    }
+
+    public static boolean shouldIgnore(String category, String item) {
+        Path path = Path.of("src/Data/Configuration_Sync/ignore.json");
+        try (Reader reader = Files.newBufferedReader(path)) {
+            JsonObject ignoreList = JsonParser.parseReader(reader).getAsJsonObject();
+            JsonArray names = ignoreList.getAsJsonArray(category.toLowerCase(Locale.ROOT));
+            if (names == null) {
+                System.out.println("No ignore list found for " + category);
+                return false;
+            }
+            for (JsonElement name : names) {
+                if ((name.getAsString()).equals(item)) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (IOException e) {
+            System.out.println("ERROR: Could not access ignore list\nCould not read file: " + e.getMessage());
+            return false;
         }
     }
 
