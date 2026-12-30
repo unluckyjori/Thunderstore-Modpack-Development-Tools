@@ -17,124 +17,119 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 class Configuration_Sync {
-    public static Scanner input = new Scanner(System.in);
+    public static Scanner input = Main.input;
 
     public static void mainMenu() {
-        System.out.println(
-                "Choose an action to perform:\n\n1: Weather Registry Configuration\n2: Lunar Configuration\n3: View Ignore List\n4: Both (Lunar + Weather)\n5: Back\n");
-        if (!input.hasNextInt()) {
-            input.next();
-            System.out.println("Please enter a number.\n");
-            mainMenu();
-            return;
-        }
-        int choice = input.nextInt();
+        while (true) {
+            System.out.println(
+                    "Choose an action to perform:\n\n1: Weather Registry Configuration\n2: Lunar Configuration\n3: View Ignore List\n4: Both (Lunar + Weather)\n5: Back\n");
+            if (!input.hasNextInt()) {
+                if (!input.hasNext()) return;
+                input.next();
+                System.out.println("Please enter a number.\n");
+                continue;
+            }
+            int choice = input.nextInt();
 
-        switch (choice) {
-            case 1 ->
-                weatherRegistryMenu();
-            case 2 ->
-                lunarConfigMenu();
-            case 3 ->
-                ignoreListMenu();
-            case 4 -> {
-                weatherRegistrySectionModifier("Scrap amount multiplier = ");
-                weatherRegistrySectionModifier("Scrap value multiplier = ");
-                weatherRegistrySectionModifier("Level weights = ");
-                weatherRegistryEnableToggle();
-                lunarConfigSectionModifier(
-                        "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/moons.json",
-                        "Spawnable Interior Enemies = ");
-                lunarConfigSectionModifier(
-                        "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/scrap.json",
-                        "Spawnable Scrap = ");
-                lunarConfigSectionModifier(
-                        "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/power.json",
-                        "Max Interior Power = ");
-                lunarConfigEnableToggle();
-            }
-            case 5 -> {
-                Main.mainMenu();
-            }
-            default -> {
-                System.out.println("Please enter a valid choice: 1, 2, 3, 4, or 5\n");
-                mainMenu();
+            switch (choice) {
+                case 1 ->
+                    weatherRegistryMenu();
+                case 2 ->
+                    lunarConfigMenu();
+                case 3 ->
+                    ignoreListMenu();
+                case 4 -> {
+                    weatherRegistrySectionModifier("Scrap amount multiplier = ");
+                    weatherRegistrySectionModifier("Scrap value multiplier = ");
+                    weatherRegistrySectionModifier("Level weights = ");
+                    weatherRegistryEnableToggle();
+                    lunarConfigSectionModifier(
+                            "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/moons.json",
+                            "Spawnable Interior Enemies = ");
+                    lunarConfigSectionModifier(
+                            "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/scrap.json",
+                            "Spawnable Scrap = ");
+                    lunarConfigSectionModifier(
+                            "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/power.json",
+                            "Max Interior Power = ");
+                    lunarConfigEnableToggle();
+                }
+                case 5 -> {
+                    return;
+                }
+                default -> {
+                    System.out.println("Please enter a valid choice: 1, 2, 3, 4, or 5\n");
+                }
             }
         }
     }
 
     public static void ignoreListMenu() {
-        System.out.println("Choose an action to perform:\n\n1: View Moons\n2: View Weather\n3: Back\n");
-        if (!input.hasNextInt()) {
-            input.next();
-            System.out.println("Please enter a number.\n");
-            ignoreListMenu();
-            return;
-        }
-        int choice = input.nextInt();
-        switch (choice) {
-            case 1 -> {
-                viewIgnoreList("moons");
-                ignoreListMenu();
+        while (true) {
+            System.out.println("Choose an action to perform:\n\n1: View Moons\n2: View Weather\n3: Back\n");
+            if (!input.hasNextInt()) {
+                if (!input.hasNext()) return;
+                input.next();
+                System.out.println("Please enter a number.\n");
+                continue;
             }
-            case 2 -> {
-                viewIgnoreList("weathers");
-                ignoreListMenu();
-            }
-            case 3 -> {
-                mainMenu();
-            }
-            default -> {
-                System.out.println("Please enter a valid choice: 1, 2, or 3\n");
-                ignoreListMenu();
+            int choice = input.nextInt();
+            switch (choice) {
+                case 1 -> {
+                    viewIgnoreList("moons");
+                }
+                case 2 -> {
+                    viewIgnoreList("weathers");
+                }
+                case 3 -> {
+                    return;
+                }
+                default -> {
+                    System.out.println("Please enter a valid choice: 1, 2, or 3\n");
+                }
             }
         }
     }
 
     public static void weatherRegistryMenu() {
-        System.out.println(
-                "\nChoose an action to perform:\n\n1: Scrap Amount\n2: Scrap Value\n3: Weights\n4: All Weather Enable Content Toggle\n5: All\n6: Back\n");
-        if (!input.hasNextInt()) {
-            input.next();
-            System.out.println("Please enter a number.\n");
-            weatherRegistryMenu();
-            return;
-        }
-        int choice = input.nextInt();
+        while (true) {
+            System.out.println(
+                    "\nChoose an action to perform:\n\n1: Scrap Amount\n2: Scrap Value\n3: Weights\n4: All Weather Enable Content Toggle\n5: All\n6: Back\n");
+            if (!input.hasNextInt()) {
+                if (!input.hasNext()) return;
+                input.next();
+                System.out.println("Please enter a number.\n");
+                continue;
+            }
+            int choice = input.nextInt();
 
-        switch (choice) {
-            case 1 -> {
-                weatherRegistrySectionModifier("Scrap amount multiplier = ");
-                weatherRegistryMenu();
-            }
-            case 2 -> {
-                weatherRegistrySectionModifier("Scrap value multiplier = ");
-                weatherRegistryMenu();
-            }
-            case 3 -> {
-                weatherRegistrySectionModifier("Level weights = ");
-                weatherRegistryMenu();
-            }
-            case 4 -> {
-                weatherRegistryEnableToggle();
-                weatherRegistryMenu();
-            }
-            case 5 -> {
-                weatherRegistrySectionModifier("Scrap amount multiplier = ");
-                weatherRegistrySectionModifier("Scrap value multiplier = ");
-                weatherRegistrySectionModifier("Level weights = ");
-                weatherRegistryEnableToggle();
-                weatherRegistryMenu();
-            }
-            case 6 -> {
-                mainMenu();
-            }
-            default -> {
-                System.out.println("Please enter a valid choice: 1, 2, 3, 4, 5, or 6\n");
-                weatherRegistryMenu();
+            switch (choice) {
+                case 1 -> {
+                    weatherRegistrySectionModifier("Scrap amount multiplier = ");
+                }
+                case 2 -> {
+                    weatherRegistrySectionModifier("Scrap value multiplier = ");
+                }
+                case 3 -> {
+                    weatherRegistrySectionModifier("Level weights = ");
+                }
+                case 4 -> {
+                    weatherRegistryEnableToggle();
+                }
+                case 5 -> {
+                    weatherRegistrySectionModifier("Scrap amount multiplier = ");
+                    weatherRegistrySectionModifier("Scrap value multiplier = ");
+                    weatherRegistrySectionModifier("Level weights = ");
+                    weatherRegistryEnableToggle();
+                }
+                case 6 -> {
+                    return;
+                }
+                default -> {
+                    System.out.println("Please enter a valid choice: 1, 2, 3, 4, 5, or 6\n");
+                }
             }
         }
-
     }
 
     public static void weatherRegistrySectionModifier(String startString) {
@@ -162,7 +157,7 @@ class Configuration_Sync {
                         };
                         for (String group : List.of("NormalWeather", "CombinationAndTransitioningWeather")) {
                             JsonObject weathers = jsonFile.getAsJsonObject(group);
-                            if (name != null && weathers != null && weathers.has(name) && !(shouldIgnore("weathers", name))) {
+                            if (name != null && weathers != null && weathers.has(name) && !shouldIgnore("weathers", name)) {
                                 JsonObject weather = weathers.getAsJsonObject(name);
                                 if (weather.has(field)) {
                                     lines.set(index, startString + weather.get(field).getAsString());
@@ -208,57 +203,53 @@ class Configuration_Sync {
     }
 
     public static void lunarConfigMenu() {
-        System.out.println(
-                "\nChoose an action to perform:\n\n1: Enemies\n2: Scrap\n3: Power Level\n4: All Moons Enable Content Toggle\n5: All\n6: Back\n");
-        if (!input.hasNextInt()) {
-            input.next();
-            System.out.println("Please enter a number.\n");
-            lunarConfigMenu();
-            return;
-        }
-        int choice = input.nextInt();
-        switch (choice) {
-            case 1 -> {
-                lunarConfigSectionModifier(
-                        "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/moons.json",
-                        "Spawnable Interior Enemies = ");
-                lunarConfigMenu();
+        while (true) {
+            System.out.println(
+                    "\nChoose an action to perform:\n\n1: Enemies\n2: Scrap\n3: Power Level\n4: All Moons Enable Content Toggle\n5: All\n6: Back\n");
+            if (!input.hasNextInt()) {
+                if (!input.hasNext()) return;
+                input.next();
+                System.out.println("Please enter a number.\n");
+                continue;
             }
-            case 2 -> {
-                lunarConfigSectionModifier(
-                        "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/scrap.json",
-                        "Spawnable Scrap = ");
-                lunarConfigMenu();
-            }
-            case 3 -> {
-                lunarConfigSectionModifier(
-                        "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/power.json",
-                        "Max Interior Power = ");
-                lunarConfigMenu();
-            }
-            case 4 -> {
-                lunarConfigEnableToggle();
-                lunarConfigMenu();
-            }
-            case 5 -> {
-                lunarConfigSectionModifier(
-                        "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/moons.json",
-                        "Spawnable Interior Enemies = ");
-                lunarConfigSectionModifier(
-                        "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/scrap.json",
-                        "Spawnable Scrap = ");
-                lunarConfigSectionModifier(
-                        "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/power.json",
-                        "Max Interior Power = ");
-                lunarConfigEnableToggle();
-                lunarConfigMenu();
-            }
-            case 6 -> {
-                mainMenu();
-            }
-            default -> {
-                System.out.println("Please enter a valid choice: 1, 2, 3, 4, or 5");
-                lunarConfigMenu();
+            int choice = input.nextInt();
+            switch (choice) {
+                case 1 -> {
+                    lunarConfigSectionModifier(
+                            "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/moons.json",
+                            "Spawnable Interior Enemies = ");
+                }
+                case 2 -> {
+                    lunarConfigSectionModifier(
+                            "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/scrap.json",
+                            "Spawnable Scrap = ");
+                }
+                case 3 -> {
+                    lunarConfigSectionModifier(
+                            "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/power.json",
+                            "Max Interior Power = ");
+                }
+                case 4 -> {
+                    lunarConfigEnableToggle();
+                }
+                case 5 -> {
+                    lunarConfigSectionModifier(
+                            "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/moons.json",
+                            "Spawnable Interior Enemies = ");
+                    lunarConfigSectionModifier(
+                            "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/scrap.json",
+                            "Spawnable Scrap = ");
+                    lunarConfigSectionModifier(
+                            "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/power.json",
+                            "Max Interior Power = ");
+                    lunarConfigEnableToggle();
+                }
+                case 6 -> {
+                    return;
+                }
+                default -> {
+                    System.out.println("Please enter a valid choice: 1, 2, 3, 4, or 5");
+                }
             }
         }
     }
@@ -316,7 +307,7 @@ class Configuration_Sync {
         }
     }
 
-    public static boolean shouldIgnore(String category, String item) {
+    public static boolean shouldIgnore(String category, String item) throws IOException {
         Path path = Path.of("src/Data/Configuration_Sync/ignore.json");
         try (Reader reader = Files.newBufferedReader(path)) {
             JsonObject ignoreList = JsonParser.parseReader(reader).getAsJsonObject();
@@ -333,7 +324,7 @@ class Configuration_Sync {
             return false;
         } catch (IOException e) {
             System.out.println("ERROR: Could not access ignore list\nCould not read file: " + e.getMessage());
-            return false;
+            throw e;
         }
     }
 

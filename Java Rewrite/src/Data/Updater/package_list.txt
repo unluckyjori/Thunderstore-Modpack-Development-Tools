@@ -1,5 +1,6 @@
 Core
-          "mrov-LethalRichPresenceExperimental-0.2.0"
+          "mrov-LethalRichPresenceExperimental-0.2.0",
+          "ScienceBird-Universal_Radar-1.0.6"
 
 
 Cosmetics
@@ -8,13 +9,10 @@ Cosmetics
 
 
 Cosmos
-          "MrSaltedBeef-33Granductor-1.0.4",
-          "Magic_Wesley-WesleysInteriors-4.1.15"
+          "ScienceBird-Universal_Radar-1.0.6"
 
 
+Extra
           "DarthLilo-LevelMusicLib-1.0.2"
-
-
-Main
 
 
