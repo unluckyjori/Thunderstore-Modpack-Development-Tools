@@ -13,7 +13,7 @@ public class Updater {
     public static void mainMenu() {
         while (true) {
             System.out.println(
-                "Choose an action to perform\n1: Update Mods\n2: Distribute\n3: Add Mod\n4: Remove Mod\n5: Upload\n6: Settings\n7: Prepare and publish\n8: Exit\n");
+                    "Choose an action to perform\n1: Update Mods\n2: Distribute\n3: Add Mod\n4: Remove Mod\n5: Upload\n6: Settings\n7: Prepare and publish\n8: Exit\n");
             if (!input.hasNextInt()) {
                 if (!input.hasNext())
                     return;
@@ -28,13 +28,17 @@ public class Updater {
                 case 3, 4 -> {
                     if (input.hasNextLine())
                         input.nextLine();
-                    if (choice == 3) addMod();
-                    else removeMod();
+                    if (choice == 3)
+                        addMod();
+                    else
+                        removeMod();
                 }
                 case 5 -> upload();
                 case 6 -> settings();
                 case 7 -> prepareAndPublish();
-                case 8 -> { return; }
+                case 8 -> {
+                    return;
+                }
                 default -> System.out.println("Please enter a valid choice: 1 through 8\n");
             }
         }
@@ -49,17 +53,6 @@ public class Updater {
     public static void addMod() {
         String mod = null;
         boolean done = false;
-        while (!done) {
-            System.out.println("Enter full mod string (e.g. ScienceBird-Universal_Radar-1.0.6): ");
-            if (!input.hasNextLine()) {
-                return;
-            }
-            mod = input.nextLine().trim();
-            if (mod.matches("[A-Za-z0-9_]+-[A-Za-z0-9_]+-\\d+\\.\\d+\\.\\d+"))
-                break;
-            System.out.println("Please enter a mod identifer.");
-        }
-        done = false;
 
         String section = null;
         while (!done) {
@@ -72,17 +65,43 @@ public class Updater {
                 break;
             System.out.println("Please enter a valid section.");
         }
+        done = false;
         section = section.substring(0, 1).toUpperCase() + section.substring(1).toLowerCase();
         Path packagePath = Path.of("src/Data/Updater/package_list.txt");
         try {
             List<String> lines = new ArrayList<>(Files.readAllLines(packagePath, StandardCharsets.UTF_8));
             int index = 0;
             String currentSection = null;
-            mod = "          " + "\"" + mod + "\"";
+            while (!done) {
+                System.out.println("Enter full mod string (e.g. ScienceBird-Universal_Radar-1.0.6): ");
+                if (!input.hasNextLine()) {
+                    return;
+                }
+                mod = input.nextLine().trim();
+                if (!mod.matches("[A-Za-z0-9_]+-[A-Za-z0-9_]+-\\d+\\.\\d+\\.\\d+")) {
+                    System.out.println("Please enter a valid mod identifer.");
+                    continue;
+                }
+                mod = "          " + "\"" + mod + "\"";
+                boolean found = false;
+                for (String line : lines) {
+                    if (line.equals(mod) || line.equals(mod + ",")) {
+                        found = true;
+                    }
+                }
+                if (found) {
+                    System.out.println("That mod is already listed.");
+                }
+                else {
+                    break;
+                }
+            }
             int lastModIndex = 0;
+
             // Painful code bock below :(
             for (String line : lines) {
-                if (line.startsWith("Core") || line.startsWith("Cosmetics") || line.startsWith("Cosmos") || line.startsWith("Extra") || index == lines.size() - 1) {
+                if (line.startsWith("Core") || line.startsWith("Cosmetics") || line.startsWith("Cosmos")
+                        || line.startsWith("Extra") || index == lines.size() - 1) {
                     if (!(line.startsWith("Core")) && currentSection.equals(section)) {
                         if (index == lines.size() - 1 && (line.trim().startsWith("\""))) {
                             lastModIndex = index;
@@ -95,8 +114,9 @@ public class Updater {
                 }
                 if (line.trim().startsWith("\"")) {
                     lastModIndex = index;
-                }
-                else if ((line.startsWith("Core") || line.startsWith("Cosmetics") || line.startsWith("Cosmos") || line.startsWith("Extra")) && !(lines.get(index + 1)).trim().startsWith("\"") && line.equals(section)) {
+                } else if ((line.startsWith("Core") || line.startsWith("Cosmetics") || line.startsWith("Cosmos")
+                        || line.startsWith("Extra")) && !(lines.get(index + 1)).trim().startsWith("\"")
+                        && line.equals(section)) {
                     lines.add(index + 1, mod);
                     break;
                 }
@@ -122,7 +142,7 @@ public class Updater {
                 break;
             System.out.println("Please enter a mod identifer.");
         }
-                Path packagePath = Path.of("src/Data/Updater/package_list.txt");
+        Path packagePath = Path.of("src/Data/Updater/package_list.txt");
         try {
             List<String> lines = new ArrayList<>(Files.readAllLines(packagePath, StandardCharsets.UTF_8));
             int index = 0;
@@ -131,7 +151,8 @@ public class Updater {
             for (String line : lines) {
                 if (line.equals(mod) || line.equals(mod + ",")) {
                     if (!(line.stripTrailing().endsWith(",")) && (lines.get(index - 1).endsWith(","))) {
-                        lines.set(index - 1, lines.get(index - 1).stripTrailing().substring(0,lines.get(index - 1).length() - 1));
+                        lines.set(index - 1,
+                                lines.get(index - 1).stripTrailing().substring(0, lines.get(index - 1).length() - 1));
                     }
                     indexToRemove = index;
                     break;
@@ -142,11 +163,9 @@ public class Updater {
                 lines.remove(indexToRemove);
                 Files.write(packagePath, lines, StandardCharsets.UTF_8);
                 System.out.println("Success: Removed " + mod + " from list.");
-            }
-            else {
+            } else {
                 System.out.println("ERROR: Could not find " + mod + " from list.");
             }
-
 
         } catch (java.io.IOException e) {
             System.out.println("Could not read " + packagePath + ": " + e.getMessage());
