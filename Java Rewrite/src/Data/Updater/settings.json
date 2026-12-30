@@ -3,5 +3,6 @@
     "token": "",
     "server_delay": 1,
     "author": "name",
-    "game": "lethal-company"
+    "game": "lethal-company",
+    "name": "empty"
 }

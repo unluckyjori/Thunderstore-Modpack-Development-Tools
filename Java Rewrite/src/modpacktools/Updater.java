@@ -1,5 +1,9 @@
 package modpacktools;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -7,13 +11,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
 public class Updater {
     public static Scanner input = Main.input;
 
     public static void mainMenu() {
         while (true) {
             System.out.println(
-                    "Choose an action to perform\n1: Update Mods\n2: Distribute\n3: Add Mod\n4: Remove Mod\n5: Upload\n6: Settings\n7: Prepare and publish\n8: Exit\n");
+                    "Choose an action to perform\n1: Update Mods\n2: Distribute\n3: Add Mod\n4: Remove Mod\n5: Upload\n6: Settings\n7: Prepare and publish\n8: Back\n");
             if (!input.hasNextInt()) {
                 if (!input.hasNext())
                     return;
@@ -37,7 +44,7 @@ public class Updater {
                 case 6 -> settings();
                 case 7 -> prepareAndPublish();
                 case 8 -> {
-                    return;
+                    Main.mainMenu();
                 }
                 default -> System.out.println("Please enter a valid choice: 1 through 8\n");
             }
@@ -45,6 +52,72 @@ public class Updater {
     }
 
     public static void updateMods() {
+        Path packagePath = Path.of("src/Data/Updater/package_list.txt");
+        try {
+            List<String> lines = new ArrayList<>(Files.readAllLines(packagePath, StandardCharsets.UTF_8));
+            String mod;
+            String name;
+            String author;
+            String version;
+            String response;
+            int index = 0;
+            for (String line : lines) {
+                System.out.println(line);
+                if (line.endsWith(",") || line.endsWith("\"")) {
+                    mod = line;
+                    author = line.substring(line.indexOf("\"") + 1, line.indexOf("-"));
+                    name = line.substring(line.indexOf("-") + 1, line.lastIndexOf("-"));
+                    version = line.substring(line.indexOf("-", line.indexOf("-") + 1) + 1, line.lastIndexOf("\""));
+                    response = shouldUpdate(author, name, version);
+                    if (response != null) {
+                        if (line.endsWith(",")) {
+                            lines.set(index, line.substring(0, line.lastIndexOf('-') + 1) + response + "\",");
+                        }
+                        else {
+                            lines.set(index, line.substring(0, line.lastIndexOf('-') + 1) + response + "\"");
+                        }
+                    }
+                    System.out.print(version + "->" + response + "✅");
+                }
+                index++;
+            }
+            Files.write(packagePath, lines, StandardCharsets.UTF_8);
+        } catch (Exception e) {
+
+        }
+    }
+
+    public static String shouldUpdate(String author, String name, String version) {
+        try {
+
+            HttpClient client = HttpClient.newHttpClient();
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create("https://thunderstore.io/api/experimental/package/" + author
+                            + "/" + name + "/"))
+                    .GET()
+                    .build();
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            if (!(response.statusCode() == 200)) {
+                System.out.println("Error: Invalid response");
+                return null;
+            }
+            else {
+            JsonObject json = JsonParser.parseString(response.body()).getAsJsonObject();
+            JsonObject latest = json.getAsJsonObject("latest");
+            String responseVersion = latest.get("version_number").getAsString();
+            if (responseVersion.equals(version)) {
+                return null;
+            }
+            else {
+                return responseVersion;
+            }
+        }
+        } 
+        catch (Exception e) 
+        {
+            System.out.println("ERROR: Could not access " + e);
+            return null;
+        }
     }
 
     public static void distribute() {
@@ -91,8 +164,7 @@ public class Updater {
                 }
                 if (found) {
                     System.out.println("That mod is already listed.");
-                }
-                else {
+                } else {
                     break;
                 }
             }
