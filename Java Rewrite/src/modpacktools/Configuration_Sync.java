@@ -155,7 +155,7 @@ class Configuration_Sync {
                             case "Scrap value multiplier = " -> "ScrapValue";
                             default -> "SpawnChance";
                         };
-                        for (String group : List.of("NormalWeather", "CombinationAndTransitioningWeather")) {
+                        for (String group : List.of("NormalWeather", "ModdedWeather", "CombinationAndTransitioningWeather")) {
                             JsonObject weathers = jsonFile.getAsJsonObject(group);
                             if (name != null && weathers != null && weathers.has(name) && !shouldIgnore("weathers", name)) {
                                 JsonObject weather = weathers.getAsJsonObject(name);
