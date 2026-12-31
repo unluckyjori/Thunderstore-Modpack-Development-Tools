@@ -1,7 +1,9 @@
 {
-    "name": "package_name_EXTRA",
-    "version_number": "1.0.0",
-    "website_url": "",
-    "description": "",
-    "dependencies": []
+  "name": "package_name_EXTRA",
+  "version_number": "1.0.0",
+  "website_url": "",
+  "description": "",
+  "dependencies": [
+    "DarthLilo-LevelMusicLib-1.0.2"
+  ]
 }

@@ -11,6 +11,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
@@ -44,7 +47,7 @@ public class Updater {
                 case 6 -> settings();
                 case 7 -> prepareAndPublish();
                 case 8 -> {
-                    Main.mainMenu();
+                    return;
                 }
                 default -> System.out.println("Please enter a valid choice: 1 through 8\n");
             }
@@ -61,29 +64,47 @@ public class Updater {
             String version;
             String response;
             int index = 0;
+            String settings = Files.readString(Path.of("src/Data/Updater/settings.json"));
+            int delaySeconds = JsonParser.parseString(settings).getAsJsonObject().get("server_delay").getAsInt();
+            boolean firstRequest = true;
             for (String line : lines) {
-                System.out.println(line);
-                if (line.endsWith(",") || line.endsWith("\"")) {
+                if (line.stripTrailing().endsWith(",") || line.stripTrailing().endsWith("\"")) {
                     mod = line;
                     author = line.substring(line.indexOf("\"") + 1, line.indexOf("-"));
                     name = line.substring(line.indexOf("-") + 1, line.lastIndexOf("-"));
                     version = line.substring(line.indexOf("-", line.indexOf("-") + 1) + 1, line.lastIndexOf("\""));
-                    response = shouldUpdate(author, name, version);
-                    if (response != null) {
-                        if (line.endsWith(",")) {
-                            lines.set(index, line.substring(0, line.lastIndexOf('-') + 1) + response + "\",");
-                        }
-                        else {
-                            lines.set(index, line.substring(0, line.lastIndexOf('-') + 1) + response + "\"");
+                    if (!firstRequest) {
+                        try {
+                            java.util.concurrent.TimeUnit.SECONDS.sleep(delaySeconds);
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
+                            break;
                         }
                     }
-                    System.out.print(version + "->" + response + "✅");
+                    response = shouldUpdate(author, name, version);
+                    firstRequest = false;
+                    System.out.print(line + " ");
+                    if (null == response) {
+                        System.out.println(" - " + version);
+                    } else switch (response) {
+                        case "Error" -> System.out.println("❌ Error! - " + version);
+                        default -> {
+                            if (line.stripTrailing().endsWith(",")) {
+                                lines.set(index, line.substring(0, line.lastIndexOf('-') + 1) + response + "\",");
+                            } else {
+                                lines.set(index, line.substring(0, line.lastIndexOf('-') + 1) + response + "\"");
+                            }   System.out.println("✅ Updated! - " + version + " -> " + response);
+                        }
+                    }
+
+                } else {
+                    System.out.println(line + " ");
                 }
                 index++;
             }
             Files.write(packagePath, lines, StandardCharsets.UTF_8);
         } catch (Exception e) {
-
+            System.out.println("ERROR: Could not read package_list.txt\n" + e);
         }
     }
 
@@ -99,28 +120,51 @@ public class Updater {
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
             if (!(response.statusCode() == 200)) {
                 System.out.println("Error: Invalid response");
-                return null;
+                return "Error";
+            } else {
+                JsonObject json = JsonParser.parseString(response.body()).getAsJsonObject();
+                JsonObject latest = json.getAsJsonObject("latest");
+                String responseVersion = latest.get("version_number").getAsString();
+                if (responseVersion.equals(version)) {
+                    return null;
+                } else {
+                    return responseVersion;
+                }
             }
-            else {
-            JsonObject json = JsonParser.parseString(response.body()).getAsJsonObject();
-            JsonObject latest = json.getAsJsonObject("latest");
-            String responseVersion = latest.get("version_number").getAsString();
-            if (responseVersion.equals(version)) {
-                return null;
-            }
-            else {
-                return responseVersion;
-            }
-        }
-        } 
-        catch (Exception e) 
-        {
+        } catch (Exception e) {
             System.out.println("ERROR: Could not access " + e);
-            return null;
+            return "Error";
         }
     }
 
     public static void distribute() {
+        Path packagePath = Path.of("src/Data/Updater/package_list.txt");
+        String currentSection = "Core";
+        try {
+             List<String> lines = new ArrayList<>(Files.readAllLines(packagePath, StandardCharsets.UTF_8));
+             JsonArray mods = new JsonArray();
+             for (String line : lines) {
+                if (line.startsWith("Cosmetic") || line.startsWith("Cosmos") || line.startsWith("Extra")) {
+                    Path path = Path.of("src/Data/Updater/" + currentSection + "/manifest.json");
+                    JsonObject manifest = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+                    manifest.add("dependencies", mods);
+                    Files.writeString(path, new GsonBuilder().setPrettyPrinting().create().toJson(manifest));
+                    currentSection = line.strip();
+                    mods = new JsonArray();
+                }
+                else if (line.stripTrailing().endsWith("\"") || line.stripTrailing().endsWith(",")) {
+                    mods.add(line.strip().substring(1,line.strip().indexOf("\"", 1)));
+                }
+             }
+             if (!lines.isEmpty()) {
+                 Path path = Path.of("src/Data/Updater/" + currentSection + "/manifest.json");
+                 JsonObject manifest = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+                 manifest.add("dependencies", mods);
+                 Files.writeString(path, new GsonBuilder().setPrettyPrinting().create().toJson(manifest));
+             }
+        } catch (Exception e) {
+            System.out.println("ERROR: Could not access " + e);
+        }
     }
 
     public static void addMod() {
@@ -247,7 +291,70 @@ public class Updater {
     public static void upload() {
     }
 
+    public static JsonElement getSetting(String query) {
+        try {
+            String settings = Files.readString(Path.of("src/Data/Updater/settings.json"));
+            return JsonParser.parseString(settings).getAsJsonObject().get(query);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public static void setSetting(String key, String newItem) {
+        try {
+            Path path = Path.of("src/Data/Updater/settings.json");
+            JsonObject settings = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+            if ("server_delay".equals(key)) {
+                int delay = Integer.parseInt(newItem.trim());
+                if (delay < 0) throw new NumberFormatException();
+                settings.addProperty(key, delay);
+            } else {
+                settings.addProperty(key, newItem);
+            }
+            Files.writeString(path, new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(settings));
+        } catch (NumberFormatException e) {
+            System.out.println("Server delay must be a nonnegative whole number.");
+        } catch (Exception e) {
+            System.out.println("Could not save " + key + ": " + e.getMessage());
+        }
+    }
+
     public static void settings() {
+        while (true) {
+            System.out.println(
+                    "Choose an action to perform\n1: Modify Token\n2: Modify Server Delay\n3: Modify Name\n4: Modify Game\n5: Modify Author\n6: Back\n");
+            if (!input.hasNextInt()) {
+                if (!input.hasNext())
+                    return;
+                input.next();
+                System.out.println("Please enter a number.\n");
+                continue;
+            }
+            int choice = input.nextInt();
+            if (choice != 6) {
+            } else {
+                return;
+            }
+            String key = switch (choice) {
+                case 1 -> "token";
+                case 2 -> "server_delay";
+                case 3 -> "name";
+                case 4 -> "game";
+                case 5 -> "author";
+                default -> null;
+            };
+            if (key == null) {
+                System.out.println("Please enter a valid choice: 1 through 6.");
+                continue;
+            }
+            if (!input.hasNextLine()) return;
+            input.nextLine();
+            String label = key.replace('_', ' ');
+            if (!key.equals("token")) System.out.println("Current " + label + ": " + getSetting(key));
+            System.out.println("Enter the new " + label + ":");
+            if (!input.hasNextLine()) return;
+            setSetting(key, input.nextLine());
+        }
     }
 
     public static void prepareAndPublish() {

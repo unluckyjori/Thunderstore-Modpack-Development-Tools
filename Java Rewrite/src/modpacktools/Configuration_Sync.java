@@ -55,7 +55,7 @@ class Configuration_Sync {
                     lunarConfigEnableToggle();
                 }
                 case 5 -> {
-                    Main.mainMenu();
+                    return;
                 }
                 default -> {
                     System.out.println("Please enter a valid choice: 1, 2, 3, 4, or 5\n");
