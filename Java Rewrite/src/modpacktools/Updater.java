@@ -1,5 +1,7 @@
 package modpacktools;
 
+import java.io.IOException;
+import java.io.RandomAccessFile;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -7,9 +9,14 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import java.util.Scanner;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
@@ -86,16 +93,18 @@ public class Updater {
                     System.out.print(line + " ");
                     if (null == response) {
                         System.out.println(" - " + version);
-                    } else switch (response) {
-                        case "Error" -> System.out.println("❌ Error! - " + version);
-                        default -> {
-                            if (line.stripTrailing().endsWith(",")) {
-                                lines.set(index, line.substring(0, line.lastIndexOf('-') + 1) + response + "\",");
-                            } else {
-                                lines.set(index, line.substring(0, line.lastIndexOf('-') + 1) + response + "\"");
-                            }   System.out.println("✅ Updated! - " + version + " -> " + response);
+                    } else
+                        switch (response) {
+                            case "Error" -> System.out.println("❌ Error! - " + version);
+                            default -> {
+                                if (line.stripTrailing().endsWith(",")) {
+                                    lines.set(index, line.substring(0, line.lastIndexOf('-') + 1) + response + "\",");
+                                } else {
+                                    lines.set(index, line.substring(0, line.lastIndexOf('-') + 1) + response + "\"");
+                                }
+                                System.out.println("✅ Updated! - " + version + " -> " + response);
+                            }
                         }
-                    }
 
                 } else {
                     System.out.println(line + " ");
@@ -141,9 +150,9 @@ public class Updater {
         Path packagePath = Path.of("src/Data/Updater/package_list.txt");
         String currentSection = "Core";
         try {
-             List<String> lines = new ArrayList<>(Files.readAllLines(packagePath, StandardCharsets.UTF_8));
-             JsonArray mods = new JsonArray();
-             for (String line : lines) {
+            List<String> lines = new ArrayList<>(Files.readAllLines(packagePath, StandardCharsets.UTF_8));
+            JsonArray mods = new JsonArray();
+            for (String line : lines) {
                 if (line.startsWith("Cosmetic") || line.startsWith("Cosmos") || line.startsWith("Extra")) {
                     Path path = Path.of("src/Data/Updater/" + currentSection + "/manifest.json");
                     JsonObject manifest = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
@@ -151,17 +160,17 @@ public class Updater {
                     Files.writeString(path, new GsonBuilder().setPrettyPrinting().create().toJson(manifest));
                     currentSection = line.strip();
                     mods = new JsonArray();
+                } else if (line.stripTrailing().endsWith("\"") || line.stripTrailing().endsWith(",")) {
+                    mods.add(line.strip().substring(1, line.strip().indexOf("\"", 1)));
                 }
-                else if (line.stripTrailing().endsWith("\"") || line.stripTrailing().endsWith(",")) {
-                    mods.add(line.strip().substring(1,line.strip().indexOf("\"", 1)));
-                }
-             }
-             if (!lines.isEmpty()) {
-                 Path path = Path.of("src/Data/Updater/" + currentSection + "/manifest.json");
-                 JsonObject manifest = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
-                 manifest.add("dependencies", mods);
-                 Files.writeString(path, new GsonBuilder().setPrettyPrinting().create().toJson(manifest));
-             }
+            }
+            if (!lines.isEmpty()) {
+                Path path = Path.of("src/Data/Updater/" + currentSection + "/manifest.json");
+                JsonObject manifest = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
+                manifest.add("dependencies", mods);
+                Files.writeString(path, new GsonBuilder().setPrettyPrinting().create().toJson(manifest));
+            }
+            System.out.println("Success! Distributed sections to individual files");
         } catch (Exception e) {
             System.out.println("ERROR: Could not access " + e);
         }
@@ -239,6 +248,7 @@ public class Updater {
                 index++;
             }
             Files.write(packagePath, lines, StandardCharsets.UTF_8);
+            System.out.println("Success! Added " + mod.trim());
 
         } catch (java.io.IOException e) {
             System.out.println("Could not read " + packagePath + ": " + e.getMessage());
@@ -289,6 +299,92 @@ public class Updater {
     }
 
     public static void upload() {
+        for (String nameOuter : List.of("Core", "Cosmetics", "Cosmos", "Extra", "Main")) {
+            Path current = Path.of("src/Data/Updater", nameOuter);
+            Path output = Path.of("src/Data/Updater/Packages", nameOuter + ".zip");
+            List<String> files = new ArrayList<>(List.of("manifest.json", "README.md", "icon.png"));
+            if (nameOuter.equals("Main")) {
+                files.add("CHANGELOG.md");
+            }
+
+            try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(output))) {
+                for (String nameInner : files) {
+                    zip.putNextEntry(new ZipEntry(nameInner));
+                    Files.copy(current.resolve(nameInner), zip);
+                    zip.closeEntry();
+                }
+            } catch (IOException e) {
+                System.out.println("Could not create " + nameOuter + ".zip: " + e.getMessage());
+                continue;
+            }
+            System.out.print("Upload " + output.getFileName() + "? (y/n): ");
+            if (!input.hasNext())
+                return;
+            if (!input.next().equalsIgnoreCase("y")) {
+                continue;
+            }
+            try {
+                JsonObject body = new JsonObject();
+                body.addProperty("filename", output.getFileName().toString());
+                body.addProperty("file_size_bytes", Files.size(output));
+                HttpRequest request = HttpRequest.newBuilder()
+                        .uri(URI.create("https://thunderstore.io/api/experimental/usermedia/initiate-upload/"))
+                        .header("Authorization", "Bearer " + getSetting("token").getAsString())
+                        .header("Content-Type", "application/json")
+                        .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
+                        .build();
+                HttpClient client = HttpClient.newHttpClient();
+                HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+                System.out.println(nameOuter + ": HTTP " + response.statusCode());
+                if (response.statusCode() / 100 != 2) {
+                    continue;
+                }
+                JsonObject result = JsonParser.parseString(response.body()).getAsJsonObject();
+                String uploadId = result.getAsJsonObject("user_media").get("uuid").getAsString();
+                JsonArray parts = result.getAsJsonArray("upload_urls");
+                System.out.println(nameOuter + ":" + parts.size() + " parts to upload");
+                JsonArray receipts = new JsonArray();
+                for (JsonElement part : parts) {
+                    JsonObject info = part.getAsJsonObject();
+                    int number = info.get("part_number").getAsInt();
+                    long offset = info.get("offset").getAsLong();
+                    int length = info.get("length").getAsInt();
+                    String url = info.get("url").getAsString();
+                    System.out.println("Part " + number + ": read " + length + " bytes starting at " + offset);
+
+                    byte[] bytes = new byte[length];
+                    try (RandomAccessFile zipFile = new RandomAccessFile(output.toFile(), "r")) {
+                        zipFile.seek(offset);
+                        zipFile.readFully(bytes);
+                    }
+                    byte[] digest = MessageDigest.getInstance("MD5").digest(bytes);
+                    String checksum = Base64.getEncoder().encodeToString(digest);
+                    HttpRequest put = HttpRequest.newBuilder(URI.create(url))
+                            .header("Content-MD5", checksum)
+                            .PUT(HttpRequest.BodyPublishers.ofByteArray(bytes))
+                            .build();
+                    HttpResponse<Void> sent = client.send(put, HttpResponse.BodyHandlers.discarding());
+                    if (sent.statusCode() / 100 != 2) {
+                        throw new IOException("Part " + number + " failed: HTTP " + sent.statusCode());
+                    }
+                    String etag = sent.headers().firstValue("ETag").orElse("");
+                    if (etag.isEmpty()) {
+                        throw new IOException("Missing ETag for part " + number);
+                    }
+                    JsonObject receipt = new JsonObject();
+                    receipt.addProperty("PartNumber", number);
+                    receipt.addProperty("ETag", etag);
+                    receipts.add(receipt);
+                }
+            } catch (IOException | NoSuchAlgorithmException e) {
+                System.out.println("Could not upload " + nameOuter + ": " + e.getMessage());
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                System.out.println("Upload interrupted.");
+                return;
+            }
+        }
+
     }
 
     public static JsonElement getSetting(String query) {
@@ -306,12 +402,14 @@ public class Updater {
             JsonObject settings = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
             if ("server_delay".equals(key)) {
                 int delay = Integer.parseInt(newItem.trim());
-                if (delay < 0) throw new NumberFormatException();
+                if (delay < 0)
+                    throw new NumberFormatException();
                 settings.addProperty(key, delay);
             } else {
                 settings.addProperty(key, newItem);
             }
             Files.writeString(path, new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(settings));
+
         } catch (NumberFormatException e) {
             System.out.println("Server delay must be a nonnegative whole number.");
         } catch (Exception e) {
@@ -347,16 +445,40 @@ public class Updater {
                 System.out.println("Please enter a valid choice: 1 through 6.");
                 continue;
             }
-            if (!input.hasNextLine()) return;
+            if (!input.hasNextLine())
+                return;
             input.nextLine();
             String label = key.replace('_', ' ');
-            if (!key.equals("token")) System.out.println("Current " + label + ": " + getSetting(key));
+            if (!key.equals("token"))
+                System.out.println("Current " + label + ": " + getSetting(key));
             System.out.println("Enter the new " + label + ":");
-            if (!input.hasNextLine()) return;
+            if (!input.hasNextLine())
+                return;
             setSetting(key, input.nextLine());
         }
     }
 
     public static void prepareAndPublish() {
+        System.out.println("Status: Updating mods");
+        updateMods();
+        System.out.println("Status: Distributing modlist");
+        distribute();
+        while (true) {
+        System.out.println("Proceed with upload? (y/n)");
+        if (!input.hasNext()) return;
+        String choice = input.next().toLowerCase();
+        switch (choice) {
+            case "y" -> {
+                System.out.println("Status: Uploading");
+                upload();
+                return;
+            }
+            case "n" -> {
+                System.out.println("Cancelling upload");
+                return;
+            }
+            default -> {System.out.println("Invalid input, enter y or n");}
+        }
+    }
     }
 }
