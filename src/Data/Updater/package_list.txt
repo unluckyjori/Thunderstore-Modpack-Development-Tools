@@ -1,0 +1,17 @@
+Core
+          "mrov-LethalRichPresenceExperimental-0.2.0",
+          "ScienceBird-Universal_Radar-1.0.6"
+
+
+Cosmetics
+          "x753-More_Suits-1.5.4",
+          "Dwarggo-Fashion_Company-1.3.1"
+
+
+Cosmos
+          "ScienceBird-Universal_Radar-1.2.4"
+
+Extra
+          "DarthLilo-LevelMusicLib-1.0.2"
+
+

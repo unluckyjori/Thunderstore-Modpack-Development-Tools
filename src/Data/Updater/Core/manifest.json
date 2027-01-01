@@ -1,0 +1,11 @@
+{
+  "name": "package_name_CORE",
+  "version_number": "1.0.0",
+  "website_url": "",
+  "description": "",
+  "dependencies": [
+    "mrov-LethalRichPresenceExperimental-0.2.0",
+    "ScienceBird-Universal_Radar-1.2.4",
+    "ScienceBird-Universal_Radar-1.2.4"
+  ]
+}
