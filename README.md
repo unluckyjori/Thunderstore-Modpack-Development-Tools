@@ -57,7 +57,7 @@ Keeping these lists up to date required manually checking dependencies across fi
 In *Lethal Company*, each moon can have a different probability of experiencing certain weather conditions. Rather than manually assigning weather spawn weights to every moon, I developed a tag-based configuration system in Google Sheets that calculates these values using a combination of environmental tags.
 
 <div align="center">
-  <img src="assets/weather-distribution.png"
+  <img src="Assets/weather-distribution.png"
        alt="Weather Spawn Probabilities by Environmental Tag"
        width="850">
 </div>
@@ -98,7 +98,7 @@ Install the following dependencies before running the application.
 Enter your name when prompted and follow the interactive menus to navigate the application.
 
 <div align="center">
-  <img src="assets/main-menu.png" alt="Main Menu" width="600">
+  <img src="Assets/main-menu.png" alt="Main Menu" width="600">
 </div>
 
 ### Google Sheets Setup
@@ -110,7 +110,7 @@ Create two script files using the **+** button next to Files. Copy the contents 
 To add new moons, interiors, enemies, weather types, or scrap items, duplicate the corresponding row or column labeled `DUPLICATE ME` to preserve existing formulas and formatting.
 
 <div align="center">
-  <img src="assets/duplicate-sheet.png"
+  <img src="Assets/duplicate-sheet.png"
        alt="Moon and enemy configuration with highlighted template rows and columns"
        width="850">
 </div>
@@ -118,7 +118,7 @@ To add new moons, interiors, enemies, weather types, or scrap items, duplicate t
 When modifying the spreadsheet structure, update any affected row numbers, column ranges, or sheet names in the configuration variables at the top of each `google script file`.
 
 <div align="center">
-  <img src="assets/google-script.png" alt="Spreadsheet Configuration" width="800">
+  <img src="Assets/google-script.png" alt="Spreadsheet Configuration" width="800">
 </div>
 
 ### Exporting Configuration Data
@@ -144,7 +144,7 @@ Replace the corresponding files under `src/Data/Configuration_Sync/Sheet Data/`.
 Configure your publishing settings through **Package Manager → Settings**
 
 <div align="center">
-  <img src="assets/settings-menu.png" alt="Package Manager Settings" width="600">
+  <img src="Assets/settings-menu.png" alt="Package Manager Settings" width="600">
 </div>
 
 Alternatively, modify `src/Data/Updater/settings.json` directly.
@@ -170,7 +170,7 @@ Select **Configuration Manager** from the main menu and follow the prompts to ch
 Whenever changes are made to the spreadsheet, export the updated JSON files before synchronizing again.
 
 <div align="center">
-  <img src="assets/configuration-manager.png"
+  <img src="Assets/configuration-manager.png"
        alt="Configuration Manager Menu"
        width="600">
 </div>
@@ -184,17 +184,17 @@ Choose **Package Manager → Prepare and Publish** to automate the entire releas
 Each operation can also be performed independently through the interactive menu.
 
 <div align="center">
-  <img src="assets/package-manager.png"
+  <img src="Assets/package-manager.png"
        alt="Package Manager Menu"
        width="600">
 </div>
 
 ## Supported Integrations
 
-<img src="assets/lunar-config-nobackground.png" width="28" align="center"> **[Lunar Config](https://thunderstore.io/c/lethal-company/p/Crafty/LunarConfig/)**  
+<img src="Assets/lunar-config-nobackground.png" width="28" align="center"> **[Lunar Config](https://thunderstore.io/c/lethal-company/p/Crafty/LunarConfig/)**  
 Manages enemy spawn weights, scrap distributions, and interior power levels.
 
-<img src="assets/weather-registry.png" width="28" align="center"> **[Weather Registry](https://thunderstore.io/c/lethal-company/p/mrov/WeatherRegistry/)**  
+<img src="Assets/weather-registry.png" width="28" align="center"> **[Weather Registry](https://thunderstore.io/c/lethal-company/p/mrov/WeatherRegistry/)**  
 Manages weather spawn weights and scrap multipliers across moons.
 
 ## Technologies Used
