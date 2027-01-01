@@ -39,6 +39,7 @@ public class Updater {
                 continue;
             }
             int choice = input.nextInt();
+            System.out.println();
             switch (choice) {
                 case 1 -> updateMods();
                 case 2 -> distribute();

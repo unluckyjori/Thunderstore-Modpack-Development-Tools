@@ -43,15 +43,9 @@ class Configuration_Sync {
                     weatherRegistrySectionModifier("Scrap value multiplier = ");
                     weatherRegistrySectionModifier("Level weights = ");
                     weatherRegistryEnableToggle();
-                    lunarConfigSectionModifier(
-                            "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/moons.json",
-                            "Spawnable Interior Enemies = ");
-                    lunarConfigSectionModifier(
-                            "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/scrap.json",
-                            "Spawnable Scrap = ");
-                    lunarConfigSectionModifier(
-                            "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/power.json",
-                            "Max Interior Power = ");
+                    lunarConfigSectionModifier("Spawnable Interior Enemies = ");
+                    lunarConfigSectionModifier("Spawnable Scrap = ");
+                    lunarConfigSectionModifier("Max Interior Power = ");
                     lunarConfigEnableToggle();
                 }
                 case 5 -> {
@@ -74,6 +68,7 @@ class Configuration_Sync {
                 continue;
             }
             int choice = input.nextInt();
+            System.out.println();
             switch (choice) {
                 case 1 -> {
                     viewIgnoreList("moons");
@@ -102,6 +97,7 @@ class Configuration_Sync {
                 continue;
             }
             int choice = input.nextInt();
+            System.out.println();
 
             switch (choice) {
                 case 1 -> {
@@ -213,35 +209,24 @@ class Configuration_Sync {
                 continue;
             }
             int choice = input.nextInt();
+            System.out.println();
             switch (choice) {
                 case 1 -> {
-                    lunarConfigSectionModifier(
-                            "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/moons.json",
-                            "Spawnable Interior Enemies = ");
+                    lunarConfigSectionModifier("Spawnable Interior Enemies = ");
                 }
                 case 2 -> {
-                    lunarConfigSectionModifier(
-                            "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/scrap.json",
-                            "Spawnable Scrap = ");
+                    lunarConfigSectionModifier("Spawnable Scrap = ");
                 }
                 case 3 -> {
-                    lunarConfigSectionModifier(
-                            "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/power.json",
-                            "Max Interior Power = ");
+                    lunarConfigSectionModifier("Max Interior Power = ");
                 }
                 case 4 -> {
                     lunarConfigEnableToggle();
                 }
                 case 5 -> {
-                    lunarConfigSectionModifier(
-                            "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/moons.json",
-                            "Spawnable Interior Enemies = ");
-                    lunarConfigSectionModifier(
-                            "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/scrap.json",
-                            "Spawnable Scrap = ");
-                    lunarConfigSectionModifier(
-                            "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/power.json",
-                            "Max Interior Power = ");
+                    lunarConfigSectionModifier("Spawnable Interior Enemies = ");
+                    lunarConfigSectionModifier("Spawnable Scrap = ");
+                    lunarConfigSectionModifier("Max Interior Power = ");
                     lunarConfigEnableToggle();
                 }
                 case 6 -> {
@@ -272,10 +257,23 @@ class Configuration_Sync {
         }
     }
 
-    public static void lunarConfigSectionModifier(String jsonPath, String startString) {
+    public static void lunarConfigSectionModifier(String startString) {
+        String jsonPath = "src/Data/Configuration_Sync/Sheet Data/Lunar Sheet Data/moons.json";
         Path configPath = Path.of("src/Data/Configuration_Sync/Game Configuration/LunarConfigMoons.cfg");
         try (FileReader reader = new FileReader(jsonPath)) {
-            JsonObject jsonFile = JsonParser.parseReader(reader).getAsJsonObject();
+            String field = switch (startString) {
+                case "Spawnable Interior Enemies = " -> "enemyList";
+                case "Spawnable Scrap = " -> "scrap";
+                case "Max Interior Power = " -> "powerLevel";
+                default -> throw new IllegalArgumentException("Unknown lunar setting: " + startString);
+            };
+            JsonObject valuesByMoon = new JsonObject();
+            for (JsonElement entry : JsonParser.parseReader(reader).getAsJsonArray()) {
+                JsonObject moon = entry.getAsJsonObject();
+                if (moon.has(field)) {
+                    valuesByMoon.add(moon.get("moonName").getAsString(), moon.get(field));
+                }
+            }
             try {
                 List<String> lines = new ArrayList<>(Files.readAllLines(configPath, StandardCharsets.UTF_8));
                 String name = null;
@@ -285,8 +283,8 @@ class Configuration_Sync {
                     if (line.startsWith("[")) {
                         name = line.substring(1, line.indexOf('-') - 1);
                     } else if (line.startsWith(startString)) {
-                        if (name != null && jsonFile.has(name) && !(shouldIgnore("moons", name))) {
-                            String data = jsonFile.get(name).getAsString();
+                        if (name != null && valuesByMoon.has(name) && !(shouldIgnore("moons", name))) {
+                            String data = valuesByMoon.get(name).getAsString();
                             lines.set(index, startString + data);
                             changed = true;
                         }

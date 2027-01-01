@@ -13,7 +13,7 @@ const weatherDividers = {
 }; // Change the labels if you rename the dividers on the sheet.
 
 // Output
-const weatherFileName = 'weather.json'; // File created in My Drive.
+const weatherFileName = 'weathers.json'; // File created in My Drive.
 
 function exportWeather() {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);

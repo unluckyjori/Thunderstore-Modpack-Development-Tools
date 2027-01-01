@@ -20,7 +20,7 @@ const gradeRow = 1; // Row of risk grade headers.
 const scrapRow = 42; // Row of scrap lists. Change when adding or removing scrap moves the lists.
 
 // Output and spreadsheet menu
-const moonFileName = 'moon_configuration.json'; // File created in My Drive.
+const moonFileName = 'moons.json'; // File created in My Drive.
 const exportMenuName = 'Export Lists'; // Shared menu for both exports.
 const moonMenuLabel = 'Export moons'; // Moon export menu item.
 const weatherMenuLabel = 'Export weather'; // Weather export menu item.

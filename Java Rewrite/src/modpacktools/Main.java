@@ -29,6 +29,7 @@ public class Main {
                 System.out.println("Please enter a number.\n");
                 continue;
             }
+            System.out.println();
             switch (input.nextInt()) {
                 case 1 -> Configuration_Sync.mainMenu();
                 case 2 -> Updater.mainMenu();
