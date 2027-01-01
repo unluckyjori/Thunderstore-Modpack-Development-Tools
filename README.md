@@ -98,7 +98,7 @@ Install the following dependencies before running the application.
 Enter your name when prompted and follow the interactive menus to navigate the application.
 
 <div align="center">
-  <img src="Assets/main-menu.png" alt="Main Menu" width="600">
+  <img src="Assets/Main-Menu.png" alt="Main Menu" width="600">
 </div>
 
 ### Google Sheets Setup
@@ -170,7 +170,7 @@ Select **Configuration Manager** from the main menu and follow the prompts to ch
 Whenever changes are made to the spreadsheet, export the updated JSON files before synchronizing again.
 
 <div align="center">
-  <img src="Assets/configuration-manager.png"
+  <img src="Assets/Configuration-Manager.png"
        alt="Configuration Manager Menu"
        width="600">
 </div>
@@ -184,7 +184,7 @@ Choose **Package Manager → Prepare and Publish** to automate the entire releas
 Each operation can also be performed independently through the interactive menu.
 
 <div align="center">
-  <img src="Assets/package-manager.png"
+  <img src="Assets/Package-Manager.png"
        alt="Package Manager Menu"
        width="600">
 </div>
