@@ -47,7 +47,7 @@
 
 ## About the Project
 
-I built this toolkit to maintain [Lethal Enhanced](https://thunderstore.io/c/lethal-company/p/lethal_coder/Lethal_Enhanced_Party_Edition/), a *Lethal Company* modpack with **300,000+ downloads** and **45 likes** on Thunderstore. The pack ships in five parts, each with its own manifest listing the mods and versions players need.
+I built this toolkit to maintain [Lethal Enhanced](https://thunderstore.io/c/lethal-company/p/lethal_coder/Lethal_Enhanced_Party_Edition/), a *Lethal Company* modpack with **300,000+ downloads** and **45+ likes** on Thunderstore. The pack ships in five parts, each with its own manifest listing the mods and versions players need.
 
 Keeping these lists up to date required manually checking dependencies across five files, while balancing gameplay involved navigating lengthy configuration files and mentally tracking previously assigned values. To simplify this process, I developed a Java application alongside a centralized Google Sheets system that supports advanced tag-based content configuration, automated synchronization, and streamlined package publishing.
 
