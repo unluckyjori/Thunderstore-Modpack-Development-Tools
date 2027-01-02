@@ -15,7 +15,7 @@
 </div>
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/unluckyjori/Thunderstore-Modpack-Development-Tools/refs/heads/Java-Rewrite/Assets/demo.gif" alt="Package Manager demonstration" width="800">
+  <img src="https://raw.githubusercontent.com/unluckyjori/Thunderstore-Modpack-Development-Tools/refs/heads/Java-Rewrite/Assets/democorner.gif" alt="Package Manager demonstration" width="800">
 </div>
 
 <br>
