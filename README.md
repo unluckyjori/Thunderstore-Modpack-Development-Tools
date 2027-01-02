@@ -51,8 +51,6 @@ I built this toolkit to maintain [Lethal Enhanced](https://thunderstore.io/c/let
 
 Keeping these lists up to date required manually checking dependencies across five files, while balancing gameplay involved navigating lengthy configuration files and mentally tracking previously assigned values. To simplify this process, I developed a Java application alongside a centralized Google Sheets system that supports advanced tag-based content configuration, automated synchronization, and streamlined package publishing.
 
-
-
 ## The Three Tools
 
 | Tool | What it does |
@@ -75,34 +73,37 @@ For example, increasing the weight of **Flooded** weather for the **Marsh** tag 
 
 ## Getting Started
 
-Follow the instructions below to install, configure, and run Thunderstore Modpack Development Tools locally.
+### Standalone Application (Recommended)
 
-### Prerequisites
+Requires Windows 10 or 11 (64-bit). The Java runtime is included.
 
-Install the following dependencies before running the application.
+1. Download the latest Windows ZIP from [Releases](https://github.com/unluckyjori/Thunderstore-Modpack-Development-Tools/releases).
+2. Extract the archive and launch `ModpackTools.exe`.
 
-- [Java Development Kit (JDK) 21](https://www.oracle.com/java/technologies/downloads/)
-- [Gradle 9](https://gradle.org/install/)
+### Building from Source
 
-### Installation
+Install [JDK 25](https://www.oracle.com/java/technologies/downloads/) and [Git](https://git-scm.com/downloads), or download the source code as a ZIP if you prefer not to use Git.
 
-1. Clone the repository.
+Clone the repository and navigate to the project directory.
 
-   ```bash
-   git clone -b Java-Rewrite https://github.com/unluckyjori/Thunderstore-Modpack-Development-Tools.git
-   ```
+```bash
+git clone https://github.com/unluckyjori/Thunderstore-Modpack-Development-Tools.git
+cd Thunderstore-Modpack-Development-Tools
+```
 
-2. Navigate to the project directory.
+Run the application or build a standalone Windows distribution using the included Gradle Wrapper.
 
-   ```bash
-   cd "Thunderstore-Modpack-Development-Tools/Java Rewrite"
-   ```
+```powershell
+.\gradlew.bat run --console=plain
+```
 
-3. Build and run the application.
+```powershell
+.\gradlew.bat buildRelease
+```
 
-   ```bash
-   gradle run --console=plain
-   ```
+The standalone distribution is generated in `build/release/ModpackTools/`.
+
+### Main Menu
 
 Enter your name when prompted and follow the interactive menus to navigate the application.
 
@@ -126,7 +127,7 @@ To add new moons, interiors, enemies, weather types, or scrap items, duplicate t
 
 <br>
 
-When modifying the spreadsheet structure, update any affected row numbers, column ranges, or sheet names in the configuration variables at the top of each `google script file`.
+When modifying the spreadsheet structure, update any affected row numbers, column ranges, or sheet names in the configuration variables at the top of each Google Apps Script file.
 
 <div align="center">
   <img src="Assets/google-script.png" alt="Spreadsheet Configuration" width="800">

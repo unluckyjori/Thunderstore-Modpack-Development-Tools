@@ -26,6 +26,13 @@ import com.google.gson.JsonParser;
 
 public class Package_Manager {
     public static Scanner input = Main.input;
+    private static final String RESET = "\033[0m";
+    private static final String GREEN = "\033[38;2;158;206;106m";
+    private static final String RED = "\033[38;2;247;118;142m";
+    private static final String BLUE = "\033[38;2;125;207;255m";
+    private static final String PURPLE = "\033[38;2;187;154;247m";
+    private static final String WHITE = "\033[38;2;192;202;245m";
+    private static final String GRAY = "\033[38;2;86;95;137m";
 
     public static void mainMenu() {
         while (true) {
@@ -95,7 +102,7 @@ public class Package_Manager {
                     total++;
                 }
             }
-
+            System.out.print("\033[?25l");
             displayProgress(current, total, updated, failed);
             for (String line : lines) {
                 // Checks if current line is a mod line
@@ -119,13 +126,13 @@ public class Package_Manager {
                     clearProgress();
                     // No update response
                     if (null == response) {
-                        System.out.printf("%-40s - %s%n", mod, version);
+                        System.out.printf("%s%-40s - %s%s%n", WHITE, mod, version, RESET);
                     } else
                         switch (response) {
                             // Error response
                             case "Error" -> {
                                 failed++;
-                                System.out.printf("%-40s - ❌ Failed to retrieve version%n", mod);
+                                System.out.printf("%s%-40s - ✗ Failed to retrieve version%s%n", RED, mod, RESET);
                             }
                             // Update response
                             default -> {
@@ -135,7 +142,7 @@ public class Package_Manager {
                                 } else {
                                     lines.set(index, line.substring(0, line.lastIndexOf('-') + 1) + response + "\"");
                                 }
-                                System.out.printf("%-40s - ✅ %s -> %s%n", mod, version, response);
+                                System.out.printf("%s%-40s - ✓ %s → %s%s%n", GREEN, mod, version, response, RESET);
                             }
                         }
 
@@ -149,21 +156,26 @@ public class Package_Manager {
                         || line.startsWith("Extra")) {
                     // Reset space for progress bar
                     clearProgress();
-                    System.out.println("\n\nUpdating packages in section: " + line.strip() + "\n");
+                    System.out.println("\n" + PURPLE + "Updating packages in section: " + line.strip() + RESET + "\n");
                     // Display progress bar
                     displayProgress(current, total, updated, failed);
                 }
                 // Increase index to track current line
                 index++;
             }
+            System.out.print("\033[?25h"); // Show cursor
             System.out.println("\n");
             Files.write(packagePath, lines, StandardCharsets.UTF_8);
-            
+
             // Track time and print
             double elapsed = (System.nanoTime() - startTime) / 1_000_000_000.0;
-            System.out.printf("Completed in %.2f seconds.%n", elapsed);
+            System.out.printf("%sCompleted in %.2f seconds.%s%n", BLUE, elapsed, RESET);
         } catch (Exception e) {
             System.out.println("ERROR: Could not read package_list.txt\n" + e);
+        }
+        finally {
+            System.out.print("\033[?25h"); // Show cursor
+            System.out.flush();
         }
     }
 
@@ -184,9 +196,9 @@ public class Package_Manager {
 
         // Check which bar to print
         if (current == total) {
-            System.out.printf("\n\n\r%s %3d%% (%d/%d)\n\n✅ %d Updated  │  %d Current  │  ❌ %d Failed", bar, percentage, current, total, updated, current - updated - failed, failed);
+            System.out.printf("\n\n\r%s%s%s %3d%% (%d/%d)\n\n%s✓  %d Updated%s  │  %s%d Current%s  │  %s✗  %d Failed%s\n", BLUE, bar, RESET, percentage, current, total, GREEN, updated, RESET, WHITE, current - updated - failed, RESET, RED, failed, RESET);
         } else {
-            System.out.printf("\r\n\r\n%s %3d%% │ %d/%d │ ✅ %d │ ❌ %d", bar, percentage, current, total, updated, failed);
+            System.out.printf("\n\n\r%s%s%s %3d%% │ %d/%d │ %s✓  %d%s │ %s✗  %d%s", BLUE, bar, RESET, percentage, current, total, GREEN, updated, RESET, RED, failed, RESET);
         }
 
         // Make print and data appear as soon as method is called

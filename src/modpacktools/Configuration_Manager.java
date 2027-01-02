@@ -92,7 +92,7 @@ class Configuration_Manager {
     public static void weatherRegistryMenu() {
         while (true) {
             System.out.println(
-                    "Choose an action to perform:\n\n[1] Scrap Amount\n[2] Scrap Value\n3: Weights\n[4] All Weather Enable Content Toggle\n[5] All\n[6] Back\n");
+                    "Choose an action to perform:\n\n[1] Scrap Amount\n[2] Scrap Value\n[3] Weights\n[4] All Weather Enable Content Toggle\n[5] All\n[6] Back\n");
             if (!input.hasNextInt()) {
                 if (!input.hasNext()) return;
                 input.next();
