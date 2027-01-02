@@ -22,7 +22,7 @@ class Configuration_Manager {
     public static void mainMenu() {
         while (true) {
             System.out.println(
-                    "Choose an action to perform:\n[1] Weather Registry Configuration\n[2] Lunar Configuration\n[3] View Ignore List\n[4] Both (Lunar + Weather)\n[5] Back\n");
+                    "Choose an action to perform:\n\n[1] Weather Registry Configuration\n[2] Lunar Configuration\n[3] View Ignore List\n[4] Both (Lunar + Weather)\n[5] Back\n");
             if (!input.hasNextInt()) {
                 if (!input.hasNext()) return;
                 input.next();
@@ -62,7 +62,7 @@ class Configuration_Manager {
 
     public static void ignoreListMenu() {
         while (true) {
-            System.out.println("Choose an action to perform:\n[1] View Moons\n[2] View Weather\n[3] Back\n");
+            System.out.println("Choose an action to perform:\n\n[1] View Moons\n[2] View Weather\n[3] Back\n");
             if (!input.hasNextInt()) {
                 if (!input.hasNext()) return;
                 input.next();
@@ -92,7 +92,7 @@ class Configuration_Manager {
     public static void weatherRegistryMenu() {
         while (true) {
             System.out.println(
-                    "Choose an action to perform:\n[1] Scrap Amount\n[2] Scrap Value\n3: Weights\n[4] All Weather Enable Content Toggle\n[5] All\n[6] Back\n");
+                    "Choose an action to perform:\n\n[1] Scrap Amount\n[2] Scrap Value\n3: Weights\n[4] All Weather Enable Content Toggle\n[5] All\n[6] Back\n");
             if (!input.hasNextInt()) {
                 if (!input.hasNext()) return;
                 input.next();
@@ -205,7 +205,7 @@ class Configuration_Manager {
     public static void lunarConfigMenu() {
         while (true) {
             System.out.println(
-                    "Choose an action to perform:\n[1] Enemies\n[2] Scrap\n[3] Power Level\n[4] All Moons Enable Content Toggle\n[5] All\n[6] Back\n");
+                    "Choose an action to perform:\n\n[1] Enemies\n[2] Scrap\n[3] Power Level\n[4] All Moons Enable Content Toggle\n[5] All\n[6] Back\n");
             if (!input.hasNextInt()) {
                 if (!input.hasNext()) return;
                 input.next();

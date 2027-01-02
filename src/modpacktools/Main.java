@@ -6,6 +6,7 @@ public class Main {
     public static boolean firstStart = true;
 
     public static void main(String[] args) {
+        ConsoleSetup.initialize();
         mainMenu();
     }
 
@@ -21,7 +22,7 @@ public class Main {
             else if (firstStart) {
                 System.out.println("Hello " + name + "!\n");
             }
-            System.out.println("Thunderstore Modpack Development Tools:\n[1] Configuration Manager\n[2] Package Manager\n[3] Exit\n");
+            System.out.println("Thunderstore Modpack Development Tools:\n\n[1] Configuration Manager\n[2] Package Manager\n[3] Exit\n");
             firstStart = false;
             if (!input.hasNextInt()) {
                 if (!input.hasNext()) return;

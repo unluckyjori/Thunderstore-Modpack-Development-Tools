@@ -30,7 +30,7 @@ public class Package_Manager {
     public static void mainMenu() {
         while (true) {
             System.out.println(
-                    "Choose an action to perform:\n[1] Update Mods\n[2] Distribute\n[3] Add Mod\n[4] Remove Mod\n[5] Upload\n[6] Settings\n[7] Prepare and publish\n[8] Back\n");
+                    "Choose an action to perform:\n\n[1] Update Mods\n[2] Distribute\n[3] Add Mod\n[4] Remove Mod\n[5] Upload\n[6] Settings\n[7] Prepare and publish\n[8] Back\n");
             if (!input.hasNextInt()) {
                 if (!input.hasNext())
                     return;
@@ -42,7 +42,10 @@ public class Package_Manager {
             int choice = input.nextInt();
             System.out.println();
             switch (choice) {
-                case 1 -> updateMods();
+                case 1 -> {
+                    updateMods();
+                    System.out.println("");
+                }
                 case 2 -> distribute();
                 case 3, 4 -> {
                     if (input.hasNextLine())
@@ -76,12 +79,27 @@ public class Package_Manager {
             String settings = Files.readString(Path.of("src/Data/Updater/settings.json"));
             int delaySeconds = JsonParser.parseString(settings).getAsJsonObject().get("server_delay").getAsInt();
             boolean firstRequest = true;
+            int total = 0;
+            int current = 0;
+            int updated = 0;
+            int failed = 0;
+
+            // Find total mod count for progress bar
             for (String line : lines) {
+                if (line.stripTrailing().endsWith(",") ||
+                        line.stripTrailing().endsWith("\"")) {
+                    total++;
+                }
+            }
+
+            displayProgress(current, total, updated, failed);
+            for (String line : lines) {
+                // Checks if current line is a mod line
                 if (line.stripTrailing().endsWith(",") || line.stripTrailing().endsWith("\"")) {
-                    mod = line;
                     author = line.substring(line.indexOf("\"") + 1, line.indexOf("-"));
                     name = line.substring(line.indexOf("-") + 1, line.lastIndexOf("-"));
                     version = line.substring(line.indexOf("-", line.indexOf("-") + 1) + 1, line.lastIndexOf("\""));
+                    // Disable delay if it's the first request
                     if (!firstRequest) {
                         try {
                             java.util.concurrent.TimeUnit.SECONDS.sleep(delaySeconds);
@@ -92,31 +110,89 @@ public class Package_Manager {
                     }
                     response = shouldUpdate(author, name, version);
                     firstRequest = false;
-                    System.out.print(line + " ");
+                    mod = author + "-" + name;
+                    // Reset space for progress bar
+                    clearProgress();
+                    // No update response
                     if (null == response) {
-                        System.out.println(" - " + version);
+                        System.out.printf("%-40s - %s%n", mod, version);
                     } else
                         switch (response) {
-                            case "Error" -> System.out.println("❌ Error! - " + version);
+                            // Error response
+                            case "Error" -> {
+                                failed++;
+                                System.out.printf("%-40s - ❌ Failed to retrieve version%n", mod);
+                            }
+                            // Update response
                             default -> {
+                                updated++;
                                 if (line.stripTrailing().endsWith(",")) {
                                     lines.set(index, line.substring(0, line.lastIndexOf('-') + 1) + response + "\",");
                                 } else {
                                     lines.set(index, line.substring(0, line.lastIndexOf('-') + 1) + response + "\"");
                                 }
-                                System.out.println("Updated! - " + version + " -> " + response);
+                                System.out.printf("%-40s - ✅ %s -> %s%n", mod, version, response);
                             }
                         }
 
-                } else {
-                    System.out.println(line + " ");
+                    // Increase mod count and display progress bar
+                    current++;
+                    displayProgress(current, total, updated, failed);
                 }
+
+                // Check if line contains a section
+                else if (line.startsWith("Core") || line.startsWith("Cosmos") || line.startsWith("Cosmetics")
+                        || line.startsWith("Extra")) {
+                    // Reset space for progress bar
+                    clearProgress();
+                    System.out.println("\n\nUpdating packages in section: " + line.strip() + "\n");
+                    // Display progress bar
+                    displayProgress(current, total, updated, failed);
+                }
+                // Increase index to track current line
                 index++;
             }
+            System.out.println("\n");
             Files.write(packagePath, lines, StandardCharsets.UTF_8);
+            total = 0;
+            current = 0;
+            updated = 0;
+            failed = 0;
         } catch (Exception e) {
             System.out.println("ERROR: Could not read package_list.txt\n" + e);
         }
+    }
+
+    public static void displayProgress(int current, int total, int updated, int failed) {
+        int width = 25;
+        int percentage = 100;
+        int filled = width;
+        if (total > 0) {
+            // Calculate percentage, obvious lol
+            percentage = current * 100 / total;
+
+            // Calculate how much of the progress bar should be filled
+            filled = current * width / total;
+        }
+
+        // Create the progress bar with calculated filled space and empty space
+        String bar = "█".repeat(filled) + "░".repeat(width - filled);
+
+        // Check which bar to print
+        if (current == total) {
+            System.out.printf("\n\n\r%s %3d%% (%d/%d)\n\n✅ %d Updated  │  %d Current  │  ❌ %d Failed\n", bar, percentage, current, total, updated, current - updated - failed, failed);
+        } else {
+            System.out.printf("\r\n\r\n%s %3d%% │ %d/%d │ ✅ %d │ ❌ %d", bar, percentage, current, total, updated, failed);
+        }
+
+        // Make print and data appear as soon as method is called
+        System.out.flush();
+    }
+
+    public static void clearProgress() {
+        // Clear the progress bar and move up one line
+        System.out.print("\r\033[2K\033[2A\r");
+        System.out.flush();
     }
 
     public static String shouldUpdate(String author, String name, String version) {
@@ -129,8 +205,7 @@ public class Package_Manager {
                     .GET()
                     .build();
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            if (!(response.statusCode() == 200)) {
-                System.out.println("Error: Invalid response");
+            if (response.statusCode() != 200) {
                 return "Error";
             } else {
                 JsonObject json = JsonParser.parseString(response.body()).getAsJsonObject();
@@ -143,7 +218,6 @@ public class Package_Manager {
                 }
             }
         } catch (Exception e) {
-            System.out.println("ERROR: Could not access " + e);
             return "Error";
         }
     }
@@ -202,7 +276,8 @@ public class Package_Manager {
             int index = 0;
             String currentSection = null;
             while (!done) {
-                System.out.println("Enter full mod string (e.g. ScienceBird-Universal_Radar-1.0.6) (Type 'back' to return to the menu)\n");
+                System.out.println(
+                        "Enter full mod string (e.g. ScienceBird-Universal_Radar-1.0.6) (Type 'back' to return to the menu)\n");
                 if (!input.hasNextLine()) {
                     return;
                 }
@@ -268,7 +343,8 @@ public class Package_Manager {
         String mod = null;
         boolean done = false;
         while (!done) {
-            System.out.println("Enter full mod string (e.g. ScienceBird-Universal_Radar-1.0.6) (Type 'back' to return to the menu)\n");
+            System.out.println(
+                    "Enter full mod string (e.g. ScienceBird-Universal_Radar-1.0.6) (Type 'back' to return to the menu)\n");
             if (!input.hasNextLine()) {
                 return;
             }
@@ -475,7 +551,7 @@ public class Package_Manager {
     public static void settings() {
         while (true) {
             System.out.println(
-                    "Choose an action to perform\n[1] Modify Token\n[2] Modify Server Delay\n[3] Modify Name\n[4] Modify Game\n[5] Modify Author\n[6] Back\n");
+                    "Choose an action to perform\n\n[1] Modify Token\n[2] Modify Server Delay\n[3] Modify Name\n[4] Modify Game\n[5] Modify Author\n[6] Back\n");
             if (!input.hasNextInt()) {
                 if (!input.hasNext())
                     return;
@@ -522,22 +598,25 @@ public class Package_Manager {
         System.out.println("Status: Distributing modlist");
         distribute();
         while (true) {
-        System.out.println("Proceed with upload? (y/n)");
-        if (!input.hasNext()) return;
-        String choice = input.next().toLowerCase();
-        System.out.println();
-        switch (choice) {
-            case "y" -> {
-                System.out.println("Status: Uploading");
-                upload();
+            System.out.println("Proceed with upload? (y/n)");
+            if (!input.hasNext())
                 return;
+            String choice = input.next().toLowerCase();
+            System.out.println();
+            switch (choice) {
+                case "y" -> {
+                    System.out.println("Status: Uploading");
+                    upload();
+                    return;
+                }
+                case "n" -> {
+                    System.out.println("Cancelling upload");
+                    return;
+                }
+                default -> {
+                    System.out.println("Invalid input, enter y or n");
+                }
             }
-            case "n" -> {
-                System.out.println("Cancelling upload");
-                return;
-            }
-            default -> {System.out.println("Invalid input, enter y or n");}
         }
-    }
     }
 }
