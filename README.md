@@ -11,7 +11,14 @@
 
 [**View Example**](#a-balance-change-in-practice) · [Getting Started](#getting-started) · [Report a Bug](https://github.com/unluckyjori/Thunderstore-Modpack-Development-Tools/issues/new)
 
+<br>
 </div>
+
+<div align="center">
+  <img src="https://raw.githubusercontent.com/unluckyjori/Thunderstore-Modpack-Development-Tools/refs/heads/Java-Rewrite/Assets/demo.gif" alt="Package Manager demonstration" width="800">
+</div>
+
+<br>
 
 <details>
 <summary><strong>Table of Contents</strong></summary>
@@ -38,15 +45,13 @@
 
 </details>
 
-<div align="center">
-  <img src="assets/demo.gif" alt="Package Manager demonstration" width="800">
-</div>
-
 ## About the Project
 
 I built this toolkit to maintain [Lethal Enhanced](https://thunderstore.io/c/lethal-company/p/lethal_coder/Lethal_Enhanced_Party_Edition/), a *Lethal Company* modpack with **300,000+ downloads** and **45 likes** on Thunderstore. The pack ships in five parts, each with its own manifest listing the mods and versions players need.
 
 Keeping these lists up to date required manually checking dependencies across five files, while balancing gameplay involved navigating lengthy configuration files and mentally tracking previously assigned values. To simplify this process, I developed a Java application alongside a centralized Google Sheets system that supports advanced tag-based content configuration, automated synchronization, and streamlined package publishing.
+
+
 
 ## The Three Tools
 
@@ -119,6 +124,8 @@ To add new moons, interiors, enemies, weather types, or scrap items, duplicate t
        width="850">
 </div>
 
+<br>
+
 When modifying the spreadsheet structure, update any affected row numbers, column ranges, or sheet names in the configuration variables at the top of each `google script file`.
 
 <div align="center">
@@ -137,6 +144,8 @@ Replace the corresponding files under `src/Data/Configuration_Sync/Sheet Data/`.
 | --- | --- |
 | `moons.json` | `Lunar Sheet Data/moons.json` |
 | `weathers.json` | `Weather Sheet Data/weather.json` |
+
+
 
 ### Thunderstore Authentication
 
