@@ -44,7 +44,10 @@ public class Package_Manager {
             switch (choice) {
                 case 1 -> {
                     updateMods();
-                    System.out.println("");
+                    System.out.print("\nPress Enter to continue...");
+                    input.nextLine();
+                    input.nextLine();
+                    System.out.println();
                 }
                 case 2 -> distribute();
                 case 3, 4 -> {
@@ -70,6 +73,7 @@ public class Package_Manager {
         Path packagePath = Path.of("src/Data/Updater/package_list.txt");
         try {
             List<String> lines = new ArrayList<>(Files.readAllLines(packagePath, StandardCharsets.UTF_8));
+            long startTime = System.nanoTime();
             String mod;
             String name;
             String author;
@@ -154,10 +158,10 @@ public class Package_Manager {
             }
             System.out.println("\n");
             Files.write(packagePath, lines, StandardCharsets.UTF_8);
-            total = 0;
-            current = 0;
-            updated = 0;
-            failed = 0;
+            
+            // Track time and print
+            double elapsed = (System.nanoTime() - startTime) / 1_000_000_000.0;
+            System.out.printf("Completed in %.2f seconds.%n", elapsed);
         } catch (Exception e) {
             System.out.println("ERROR: Could not read package_list.txt\n" + e);
         }
@@ -180,7 +184,7 @@ public class Package_Manager {
 
         // Check which bar to print
         if (current == total) {
-            System.out.printf("\n\n\r%s %3d%% (%d/%d)\n\n✅ %d Updated  │  %d Current  │  ❌ %d Failed\n", bar, percentage, current, total, updated, current - updated - failed, failed);
+            System.out.printf("\n\n\r%s %3d%% (%d/%d)\n\n✅ %d Updated  │  %d Current  │  ❌ %d Failed", bar, percentage, current, total, updated, current - updated - failed, failed);
         } else {
             System.out.printf("\r\n\r\n%s %3d%% │ %d/%d │ ✅ %d │ ❌ %d", bar, percentage, current, total, updated, failed);
         }
@@ -190,7 +194,7 @@ public class Package_Manager {
     }
 
     public static void clearProgress() {
-        // Clear the progress bar and move up one line
+        // Clear the progress bar and move the cursor up two lines
         System.out.print("\r\033[2K\033[2A\r");
         System.out.flush();
     }

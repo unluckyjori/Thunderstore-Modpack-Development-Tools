@@ -38,6 +38,10 @@
 
 </details>
 
+<div align="center">
+  <img src="assets/demo.gif" alt="Package Manager demonstration" width="800">
+</div>
+
 ## About the Project
 
 I built this toolkit to maintain [Lethal Enhanced](https://thunderstore.io/c/lethal-company/p/lethal_coder/Lethal_Enhanced_Party_Edition/), a *Lethal Company* modpack with **300,000+ downloads** and **45 likes** on Thunderstore. The pack ships in five parts, each with its own manifest listing the mods and versions players need.
