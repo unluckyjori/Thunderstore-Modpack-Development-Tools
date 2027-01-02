@@ -1,0 +1,9 @@
+{
+  "name": "package_name_COSMOS",
+  "version_number": "1.0.0",
+  "website_url": "",
+  "description": "",
+  "dependencies": [
+    "ScienceBird-Universal_Radar-1.2.4"
+  ]
+}

@@ -1,0 +1,25 @@
+# Gradle
+.gradle/
+build/
+
+# Development environments
+.vscode/
+.idea/
+*.iml
+
+# Compiled Java files
+*.class
+
+# Generated modpack archives
+src/Data/Updater/Packages/
+
+# Local settings and API credentials
+src/Data/Updater/settings.json
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log

@@ -1,0 +1,79 @@
+[
+  {
+    "moonName": "Experimentation",
+    "enemyList": "Aloe:19,BagpipeGhost:10,BellCrab:12,BigEyes:10",
+    "powerLevel": 11,
+    "riskLevel": "B",
+    "scrap": "Comedy Gold:16,Cookie Gold Pan:16,Duck Of Gold:16,Earl Gold:8,Gold Axle:16"
+  },
+  {
+    "moonName": "Assurance",
+    "enemyList": "Aloe:23,BagpipeGhost:3,BellCrab:39,BigEyes:2",
+    "powerLevel": 5,
+    "riskLevel": "D",
+    "scrap": "Comedy Gold:3,Cookie Gold Pan:3,Duck Of Gold:3,Earl Gold:1,Gold Axle:3"
+  },
+  {
+    "moonName": "Vow",
+    "enemyList": "Aloe:33,BagpipeGhost:4,BellCrab:17,BigEyes:3",
+    "powerLevel": 8,
+    "riskLevel": "C",
+    "scrap": "Comedy Gold:6,Cookie Gold Pan:6,Duck Of Gold:6,Earl Gold:3,Gold Axle:6"
+  },
+  {
+    "moonName": "Offense",
+    "enemyList": "Aloe:13,BagpipeGhost:12,BellCrab:23,BigEyes:8",
+    "powerLevel": 11,
+    "riskLevel": "B",
+    "scrap": "Comedy Gold:16,Cookie Gold Pan:16,Duck Of Gold:16,Earl Gold:8,Gold Axle:16"
+  },
+  {
+    "moonName": "March",
+    "enemyList": "Aloe:18,BagpipeGhost:9,BellCrab:24,BigEyes:7",
+    "powerLevel": 11,
+    "riskLevel": "B",
+    "scrap": "Comedy Gold:16,Cookie Gold Pan:16,Duck Of Gold:16,Earl Gold:8,Gold Axle:16"
+  },
+  {
+    "moonName": "Adamance",
+    "enemyList": "Aloe:12,BagpipeGhost:13,BellCrab:17,BigEyes:8",
+    "powerLevel": 11,
+    "riskLevel": "B",
+    "scrap": "Comedy Gold:16,Cookie Gold Pan:16,Duck Of Gold:16,Earl Gold:8,Gold Axle:16"
+  },
+  {
+    "moonName": "Rend",
+    "enemyList": "Aloe:25,BagpipeGhost:13,BellCrab:18,BigEyes:10",
+    "powerLevel": 14,
+    "riskLevel": "A",
+    "scrap": "Comedy Gold:37,Cookie Gold Pan:37,Duck Of Gold:37,Earl Gold:20,Gold Axle:37"
+  },
+  {
+    "moonName": "Dine",
+    "enemyList": "Aloe:6,BagpipeGhost:56,BellCrab:10,BigEyes:71",
+    "powerLevel": 20,
+    "riskLevel": "S",
+    "scrap": "Comedy Gold:90,Cookie Gold Pan:90,Duck Of Gold:90,Earl Gold:49,Gold Axle:90"
+  },
+  {
+    "moonName": "Titan",
+    "enemyList": "Aloe:8,BagpipeGhost:58,BellCrab:13,BigEyes:55",
+    "powerLevel": 22,
+    "riskLevel": "S+",
+    "scrap": "Comedy Gold:120,Cookie Gold Pan:120,Duck Of Gold:120,Earl Gold:67,Gold Axle:120"
+  },
+  {
+    "moonName": "Artifice",
+    "enemyList": "Aloe:7,BagpipeGhost:83,BellCrab:7,BigEyes:81",
+    "powerLevel": 22,
+    "riskLevel": "S+",
+    "scrap": "Comedy Gold:120,Cookie Gold Pan:120,Duck Of Gold:120,Earl Gold:67,Gold Axle:120"
+  },
+  {
+    "moonName": "Embrion",
+    "enemyList": "Aloe:10,BagpipeGhost:40,BellCrab:7,BigEyes:55",
+    "powerLevel": 20,
+    "riskLevel": "S",
+    "scrap": "Comedy Gold:90,Cookie Gold Pan:90,Duck Of Gold:90,Earl Gold:49,Gold Axle:90"
+  }
+]

@@ -1,0 +1,89 @@
+plugins {
+    id 'application'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'com.google.code.gson:gson:2.15.0'
+}
+
+sourceSets {
+    main {
+        java.srcDirs = ['src']
+        resources.srcDirs = ['resources']
+    }
+    test {
+        java.srcDirs = ['test/java']
+        resources.srcDirs = ['test/resources']
+    }
+}
+
+application {
+    mainClass = 'modpacktools.Main'
+    applicationDefaultJvmArgs = [
+        '--enable-native-access=ALL-UNNAMED',
+        '-Dfile.encoding=UTF-8',
+        '-Dstdout.encoding=UTF-8',
+        '-Dstderr.encoding=UTF-8'
+    ]
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.withType(JavaExec).configureEach {
+    jvmArgs '-Dfile.encoding=UTF-8',
+            '-Dstdout.encoding=UTF-8',
+            '-Dstderr.encoding=UTF-8'
+}
+
+run {
+    standardInput = System.in
+    workingDir = rootProject.projectDir
+}
+
+tasks.register('prepareRelease', Sync) {
+    dependsOn jar
+
+    from(tasks.jar)
+    from(configurations.runtimeClasspath)
+
+    into(layout.buildDirectory.dir('release-input'))
+}
+
+jar {
+    archiveFileName = 'ModpackTools.jar'
+}
+
+tasks.register('buildRelease', Exec) {
+    dependsOn prepareRelease
+
+    doFirst {
+        delete 'build/release/ModpackTools'
+
+        def jdk = System.getProperty('java.home')
+
+        commandLine "${jdk}/bin/jpackage.exe",
+            '--type', 'app-image',
+            '--name', 'ModpackTools',
+            '--input', 'build/release-input',
+            '--main-jar', 'ModpackTools.jar',
+            '--main-class', 'modpacktools.Main',
+            '--dest', 'build/release',
+            '--win-console',
+            '--java-options', '-Dfile.encoding=UTF-8',
+            '--java-options', '-Dstdout.encoding=UTF-8',
+            '--java-options', '-Dstderr.encoding=UTF-8'
+    }
+
+    doLast {
+        copy {
+            from 'src/Data'
+            into 'build/release/ModpackTools/src/Data'
+        }
+    }
+}

@@ -1,0 +1,33 @@
+Core
+          "mrov-LethalRichPresenceExperimental-0.2.0",
+          "mrov-WeatherTweaks-1.1.11",
+          "Darkbrewery-Emblem-1.6.4",
+          "taffyko-NameplateTweaks-1.0.7",
+          "taffyko-NiceChat-1.2.7",
+          "MINE9289-BetterSprayPaintForkColors-1.1.1",
+          "Kittenji-Football-1.1.14",
+          "Kittenji-Herobrine-1.3.12",
+          "x753-Peepers-1.0.5"
+
+Cosmetics
+          "x753-More_Suits-1.5.4",
+          "Dwarggo-Fashion_Company-1.3.1",
+          "AtomicStudio-Atomics_Cosmetics-1.3.4",
+          "BatTeam-LethalFashion-1.0.8",
+          "Verity-TooManySuits-2.0.4"
+
+Cosmos
+          "MrSaltedBeef-33Granductor-1.8.4",
+          "Magic_Wesley-WesleysInteriors-5.0.19",
+          "Magic_Wesley-Wesleys_Moons-7.0.18",
+          "Tolian-Maritopia-1.0.0",
+          "Tolian-EchoReach-1.0.8",
+          "Tolian-Zenit-1.1.1"
+
+
+Extra
+          "mrov-MrovLib-0.4.15",
+          "mrov-TerminalUtils-0.0.18",
+          "TestAuthor-NonexistentMod98765-1.0.0",
+          "ButteryStancakes-SpawnCycleFixes-1.2.3",
+          "IAmBatby-LethalLevelLoader-1.7.13"
